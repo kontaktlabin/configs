@@ -22,23 +22,23 @@
             "settings": {
                 "baseURL": "http://localhost:9931"
             },
-            "models" : {
-"unsloth/gemma-4-12B-it-qat-GGUF:Q4_K_XL": {
+            "models": {
+                "unsloth/gemma-4-12B-it-qat-GGUF:Q4_K_XL": {
                     "limit": {
-                        "context": 16384,
-                    },
+                        "context": 16384
+                    }
                 },
-    "unsloth/gemma-4-E4B-it-qat-GGUF:Q4_K_XL": {
+                "unsloth/gemma-4-E4B-it-qat-GGUF:Q4_K_XL": {
                     "limit": {
-                        "context": 32768,
-                    },
+                        "context": 32768
+                    }
                 },
- "unsloth/gemma-4-E2B-it-qat-GGUF:Q4_K_XL": {
+                "unsloth/gemma-4-E2B-it-qat-GGUF:Q4_K_XL": {
                     "limit": {
                         "context": 65536
                     }
                 }
-            },
+            }
         },
         "ollama-office": {
             "package": "@ai-sdk/openai-compatible",
@@ -48,7 +48,7 @@
             "models": {
                 "gemma4:26b-a4b-it-mtp-q4_K_M": {
                     "limit": {
-                        "context": 65536,
+                        "context": 65536
                     }
                 }
             }
