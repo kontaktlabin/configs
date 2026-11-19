@@ -18,34 +18,34 @@
         ("elpa"   . "https://elpa.gnu.org/packages/")
         ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
 
-;; 2. Initialize the package system
-(package-initialize)
+ ;; 2. Initialize the package system
+ (package-initialize)
 
-;; 3. Refresh the local cache ONLY if Emacs doesn't have one cached yet
-(unless package-archive-contents
+ ;; 3. Refresh the local cache ONLY if Emacs doesn't have one cached yet
+ (unless package-archive-contents
   (package-refresh-contents))
 
-;; This code eliminates the need to type :ensure t for each package download.
-(require 'use-package)
-(require 'use-package-ensure)
-(setq use-package-always-ensure t)
+ ;; This code eliminates the need to type :ensure t for each package download.
+ (require 'use-package)
+ (require 'use-package-ensure)
+ (setq use-package-always-ensure t)
 
-;; Improves startup times by allowing Emacs to precompute and generate a single, large autoload file.
-;; Instead of re-computing them on every startup.
-;; The larger your configuration, the more it will be felt at startup.
-;; However, if you enable this, you'll need to manually run the package-quickstart-refresh
-;; command whenever your package activations change, such as when you modify the package-load-list
-(setq package-quickstart t)
+ ;; Improves startup times by allowing Emacs to precompute and generate a single, large autoload file.
+ ;; Instead of re-computing them on every startup.
+ ;; The larger your configuration, the more it will be felt at startup.
+ ;; However, if you enable this, you'll need to manually run the package-quickstart-refresh
+ ;; command whenever your package activations change, such as when you modify the package-load-list
+ (setq package-quickstart t)
 
-;; Async keeps package/file operations from unnecessarily blocking Emacs.
-;; Only works with package.el
-(use-package async
-  :defer t
-  :custom
-  (dired-async-mode t)
-  (async-bytecomp-package-mode t)
-  (async-bytecomp-allowed-packages '(all))
-  (async-package-do-action t))
+ ;; Async keeps package/file operations from unnecessarily blocking Emacs.
+ ;; Only works with package.el
+ (use-package async
+   :defer t
+   :custom
+   (dired-async-mode t)
+   (async-bytecomp-package-mode t)
+   (async-bytecomp-allowed-packages '(all))
+   (async-package-do-action t))
 
 (use-package emacs
   :custom
@@ -1123,64 +1123,6 @@
 ;; Dockerfile syntax highlighting.
 (use-package dockerfile-mode
   :mode "Dockerfile\\'")
-
-(use-package gptel
-  :ensure t
-  :bind (("C-c C-g" . gptel-send)   ; Safe shortcut to send active region/buffer
-         ("C-c g"   . gptel-menu))  ; Quick access menu to swap models/servers
-  :config
-  ;; Default to org-mode instead of markdown-mode for dedicated chats
-  (setq gptel-default-mode 'org-mode)
-
-  ;; Configure the remote Ollama server
-  (setq gptel-work
-        (gptel-make-ollama "ollama-office"
-          :host "192.168.100.120:11434"
-          :stream t
-          :models '("qwen2.5-coder:3b"
-                    "gemma4:e4b-it-qat"
-                    "gemma4:e2b-it-qat"
-                    "gemma4:26b-a4b-mtp-it")))
-
-  ;; Configure the local Ollama server
-  (setq gptel-local
-        (gptel-make-ollama "ollama-beta-lt-pc-002"
-          :host "localhost:11434"
-          :stream t
-          :models '("gemma4:e4b"
-                    "qwen2.5-coder:0.5b"
-                    "qwen2.5-coder:1.5b"
-                    "qwen2.5-coder:3b"
-                    "qwen2.5-coder:7b")))
-
-  ;; Set the default backend and model
-  (setq gptel-backend gptel-work)
-  (setq gptel-model "gemma4:26b-a4b-mtp-it"))
-
-(defun my/gptel-switch-backend ()
-  "Interactively switch the active gptel backend and model."
-  (interactive)
-  (let ((candidates
-         ;; Flatten all backends into a single list of (label . (backend . model)) pairs.
-         (mapcan
-          (lambda (pair)
-            (let ((name    (car pair))   ; Backend display name (string)
-                  (backend (cdr pair)))  ; The actual gptel-backend struct
-              (mapcar (lambda (model)
-                        (cons (format "%s → %s" name model)
-                              (cons backend model)))
-                      (gptel-backend-models backend))))
-          gptel--known-backends)))
-    (when-let* ((choice (completing-read "Select Model: "
-                                         (mapcar #'car candidates)
-                                         nil t))
-                (selected (cdr (assoc choice candidates))))
-      ;; selected is (backend-object . model-symbol)
-      (setq gptel-backend (car selected)
-            gptel-model   (cdr selected))
-      (message "gptel: %s → %s"
-               (gptel-backend-name gptel-backend)
-               gptel-model))))
 
 (use-package vterm
   :bind
