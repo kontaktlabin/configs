@@ -101,4 +101,4 @@ source /usr/share/nvm/init-nvm.sh
 export PATH="$HOME/.local/bin:$PATH"
 
 
-
+eval "$(_HF_COMPLETE=bash_source hf)"
