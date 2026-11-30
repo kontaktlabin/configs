@@ -14,31 +14,31 @@
 # gpgsign = true
 
 [init]
-defaultBranch = main
+	defaultBranch = main
 
 [clean]
-requireForce = true
+	requireForce = true
 
 [log]
-decorate = full
+	decorate = full
 
 [pull]
 	rebase = true
 
 [rebase]
-autoStash = true
+	autoStash = true
 
 [alias]
 	a = add --verbose
 	s = status --short
 
-	acp = !"f() { if [ -n "$1" ]; then git a -i "$1"; else git a -i . ; fi; git commit -a; git pull --rebase --autostash; git push; };f"
+	acp = !"f() { if [ -n \"$1\" ]; then git a -i \"$1\"; else git a -i . ; fi; git commit -a; git pull --rebase --autostash; git push; };f"
 
 	last = log -1 HEAD
 	logp = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset' --abbrev-commit
 	logd = logp --patch
-	logs = !"f() { git log -S "$1"; };f"
-	logsp = !"f() { git log -S "$1" -p; };f"
+	logs = !"f() { git log -S \"$1\"; };f"
+	logsp = !"f() { git log -S \"$1\" -p; };f"
 	viz = !gitk
 
 	unstage = reset HEAD --
@@ -48,7 +48,7 @@ autoStash = true
 
 	clean-merged-local = !git fetch -ap && git branch --merged | grep -Ev '^[[:blank:]]*(\\*|main|master|dev)' | xargs -tpr -n 1 git branch -d
 	clean-merged-remote = !git fetch -ap && git branch -r --merged | grep -Ev '(\\*|/main|/master|/dev)' | sed -e 's/\\//\\ /' | xargs -tpr -n 2 git push -d
-	merge-test = !git merge --no-commit --no-ff "$@" || echo "Run \\'git merge --abort\\' if you don\\'t want to commit the changes from merging"
+	merge-test = !git merge --no-commit --no-ff \"$@\" || echo \"Run \\'git merge --abort\\' if you don\\'t want to commit the changes from merging\"
 
 [filter "lfs"]
 	process = git-lfs filter-process
