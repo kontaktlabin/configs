@@ -43,7 +43,30 @@ To ensure successful execution, always adhere to the following protocols when us
 - **Parallelization**: When performing multiple independent actions (e.g., reading multiple files), use the `execute` tool to run them in parallel to save time.
 - **Verification**: After a significant modification (like `edit`, `write`, or `apply_patch`), use `read` or `grep` to verify that the changes were applied as intended.
 
+### Git & Commits
+
+- **Atomic & Hunk-Based Commits**: Always prefer making small, highly granular, "hunk-based" commits rather than monolithic ones.
+  - In Git, a **hunk** is a contiguous block of changes within a file (the technical unit identified by `@@` in a diff).
+  - Use `git add -p` (or equivalent) to selectively stage individual hunks.
+  - Each commit should represent a single, complete, and verifiable unit of work (e.g., a single bug fix, a single refactor, or a single configuration update).
+  - This ensures the git history is extremely granular, making it easier to audit, bisect, or revert.
+
+- **Commit Message Format**: Follow the pattern `<type> - <scope>: <subject>`.
+  - Valid types: `feat`, `fix`, `docs`, `chore`, `refactor`, `perf`, `build`, `ci`, `test`, `revert`, `clean`.
+  - Example: `feat - tmux: add tmux configuration`
+
+- **Commit Granularity**: In scenarios requiring extreme auditability (such as large-scale file mirroring or migrations), prefer committing files one by one instead of grouping them.
+
+- **Pre-commit Hooks**: Always verify that changes pass all automated linting (e.g., `ruff`, `eslint`) before committing.
+
 ## 3. Error Handling & Communication
 
 - **Graceful Failure**: If a tool fails and you cannot recover, explain the failure clearly to the user, including the error message received, and suggest a way forward.
 - **Transparency**: Always inform the user of your intentions before performing significant or destructive actions.
+
+## 4. Self-Improvement & Skill Loop
+
+- **Continuous Learning**: When a correction is made or a new workflow is established, proactively suggest distilling this into a rule in `AGENTS.md` or a new `SKILL.md`.
+- **On-Demand Learning**: Use the `/learn` command to manually trigger a distillation of the current session's lessons.
+- **Automated Learning**: A background plugin may trigger `/learn` during session idle if significant activity (e.g., multiple tool calls or file edits) has occurred.
+- **Refining Knowledge**: When adding new rules, always check for existing ones to prevent duplication and ensure consistency across the codebase and global configuration.
