@@ -90,9 +90,6 @@ if [[ -f "$HOME/.config/environment.d/session.conf" ]]; then
     set +a
 fi
 
-# direnv
-eval "$(direnv hook bash)"
-
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 
 source /usr/share/nvm/init-nvm.sh
