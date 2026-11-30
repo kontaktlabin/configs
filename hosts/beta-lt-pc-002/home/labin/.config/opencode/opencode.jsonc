@@ -30,12 +30,12 @@
                 },
                 "unsloth/gemma-4-E4B-it-qat-GGUF:Q4_K_XL": {
                     "limit": {
-                        "context": 32768
+                        "context": 131072
                     }
                 },
                 "unsloth/gemma-4-E2B-it-qat-GGUF:Q4_K_XL": {
                     "limit": {
-                        "context": 65536
+                        "context": 131072
                     }
                 }
             }
