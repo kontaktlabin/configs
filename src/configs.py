@@ -131,18 +131,27 @@ def link_file(abs_dest, abs_src):
         print("⚠️  Conflict detected at destination: " + str(abs_dest))
         
         try:
-            diff_res = subprocess.run(["diff", "-q", str(abs_src), str(abs_dest)], check=False, capture_output=True)
+            # Use -q for files and -qr for directories
+            diff_cmd = ["diff", "-q", str(abs_src), str(abs_dest)]
+            if abs_src.is_dir() or abs_dest.is_dir():
+                diff_cmd.append("-r")
+            
+            diff_res = subprocess.run(diff_cmd, check=False, capture_output=True)
+            
             if diff_res.returncode == 0:
-                print("   ➜ Contents are identical. Backing up local asset to: " + str(backup))
+                print("   ➜ Contents are identical. Skipping sync.")
+                st = os.stat(abs_dest)
+                return f"{oct(st.st_mode & 0o777)},{st.st_uid},{st.st_gid}"
+            
+            elif abs_dest.is_dir():
+                print("   ❗ Directory contents differ. Moving local directory to backup and replacing...")
                 if backup.exists() or backup.is_symlink():
                     if backup.is_dir() and not backup.is_symlink():
                         shutil.rmtree(backup)
                     else:
                         backup.unlink()
-                    shutil.move(abs_dest, backup)
-                else:
-                    print("   ➜ Contents are identical. Backing up local asset to: " + str(backup))
-                    shutil.move(abs_dest, backup)
+                shutil.move(abs_dest, backup)
+                print("   ➜ Local directory moved to: " + str(backup))
             else:
                 print("   ❗ Contents differ from repo asset. Launching interactive merge...")
                 print("   " + "─" * 80)
@@ -179,18 +188,15 @@ def link_file(abs_dest, abs_src):
                         else:
                             backup.unlink()
                         shutil.move(abs_dest, backup)
-                    else:
-                        print("   ❌ Aborting execution loop branch to protect unmerged local state settings.")
-                        if orig_backup.exists(): orig_backup.unlink()
-                        return None
+                    print("   ✅ Local state backed up.")
                 else:
                     print("   ❌ Aborting execution loop branch to protect unmerged local state settings.")
                     if orig_backup.exists(): orig_backup.unlink()
                     return None
-        except (OSError, subprocess.SubprocessError) as fs_err:
-            print("❌ Error: Environment conflict resolution failure. Trace: " + str(fs_err))
+        except Exception as e:
+            print("❌ Error: Environment conflict resolution failure. Trace: " + str(e))
             return None
-    
+            
     try:
         abs_dest.parent.mkdir(parents=True, exist_ok=True)
         
@@ -209,7 +215,6 @@ def link_file(abs_dest, abs_src):
             
         print("🔗 Copied file:\\n   ↳ Source: " + str(abs_src) + "\\n   ↳ Destination: " + str(abs_dest))
         
-        # Capture metadata
         st = os.stat(abs_dest)
         metadata = f"{oct(st.st_mode & 0o777)},{st.st_uid},{st.st_gid}"
         return metadata
@@ -390,7 +395,7 @@ def update_repository_with_remote():
                 print("✅ Repository initialized locally with origin configured to: " + CONFIGS_REPO_URL)
     except subprocess.CalledProcessError as git_err:
         print("❌ Error: Git execution management runtime error: " + str(git_err))
-
+    
 # ── Subcommand Handlers ────────────────────────────────────────────────────────
 
 def handle_init(args):
@@ -472,7 +477,7 @@ def handle_add(args):
             shutil.copy2(abs_dest, abs_src)
         print("   ↳ Copied to repository mirror: " + str(abs_src))
     except OSError as e:
-        print("❌ Error: Failed to copy to repository. " + str(e))
+        print("❌ Error: Failed to import asset into repository. " + str(e))
         return
     
     metadata = link_file(abs_dest, abs_src)
