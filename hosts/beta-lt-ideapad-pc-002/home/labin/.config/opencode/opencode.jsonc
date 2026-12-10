@@ -14,6 +14,171 @@
             "action": "shell",
             "resource": "*",
             "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "ls *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "cat *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "head *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "tail *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "wc *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "grep *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "find *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "sort *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "uniq *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "cut *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "tr *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "pwd *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "echo *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "which *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "whereis *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "file *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "stat *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "du *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "df *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "free *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "ps *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "uptime *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "date *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "uname *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "whoami *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "hostname *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "git status *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "git diff *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "git log *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "git show *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "git branch *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "git remote *",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
+            "resource": "curl *",
+            "effect": "allow"
         }
     ],
     "providers": {
@@ -46,7 +211,41 @@
                 "baseURL": "http://192.168.100.120:11434/v1"
             },
             "models": {
-                "gemma4:26b-a4b-it-mtp-q4_K_M": {
+                "gemma4:e4b-it-qat": {
+                    "limit": {
+                        "context": 65536
+                    }
+                },
+                "qwen4:35b-a3b-q4_K_M": {
+                    "limit": {
+                        "context": 65536
+                    }
+                },
+                "qwen2.5-coder:3b": {
+                    "limit": {
+                        "context": 65536
+                    }
+                },
+                "gemma4:e2b-it-qat": {
+                    "limit": {
+                        "context": 65536
+                    }
+                }
+            }
+        },
+        "llama-cpp-home": {
+            "package": "@ai-sdk/openai-compatible",
+            "settings": {
+                "baseURL": "http://192.168.10.241:9931",
+                "apiKey": "6163563390073549939b27d92c4b143f7673b7a3be4d3f28953387c0a8c3bb01"
+            },
+            "models": {
+                "ggml-org/gemma-4-12B-it-GGUF:Q4_0": {
+                    "limit": {
+                        "context": 65536
+                    }
+                },
+                "ggml-org/gemma-4-E4B-it-GGUF:Q4_0": {
                     "limit": {
                         "context": 65536
                     }
