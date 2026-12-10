@@ -39,6 +39,11 @@ Reboot Without Confirmation=none,none,Reboot Without Confirmation
 Shut Down=none,none,Shut Down
 _k_friendly_name=Session Management
 
+[ktorrent]
+_k_friendly_name=KTorrent
+queue_suspend=Alt+Shift+P,Alt+Shift+P,Suspend Torrents
+show_kt=Alt+Shift+T,Alt+Shift+T,Show/Hide KTorrent
+
 [kwin]
 Activate Window Demanding Attention=Meta+A,Meta+Ctrl+A,Activate Window Demanding Attention
 Cube=Meta+C,Meta+C,Toggle Cube
@@ -214,32 +219,32 @@ view_zoom_out=Meta+-,Meta+-,Zoom Out
 
 [kwin][$InverseAction]
 Cycle Overview Opposite=Cycle Overview
-Increase Opacity=Decrease Opacity
+Decrease Opacity=Increase Opacity
 MoveZoomRight=MoveZoomLeft
 MoveZoomUp=MoveZoomDown
-Switch One Desktop Up=Switch One Desktop Down
+Switch One Desktop Down=Switch One Desktop Up
 Switch One Desktop to the Left=Switch One Desktop to the Right
-Switch Window Down=Switch Window Up
 Switch Window Left=Switch Window Right
+Switch Window Up=Switch Window Down
 Switch to Next Desktop=Switch to Previous Desktop
-Switch to Next Screen=Switch to Previous Screen
-Switch to Screen Below=Switch to Screen Above
+Switch to Previous Screen=Switch to Next Screen
+Switch to Screen Above=Switch to Screen Below
 Switch to Screen to the Right=Switch to Screen to the Left
 Walk Through Windows (Reverse)=Walk Through Windows
-Walk Through Windows Alternative (Reverse)=Walk Through Windows Alternative
+Walk Through Windows Alternative=Walk Through Windows Alternative (Reverse)
 Walk Through Windows of Current Application (Reverse)=Walk Through Windows of Current Application
 Walk Through Windows of Current Application Alternative (Reverse)=Walk Through Windows of Current Application Alternative
+Window Grow Horizontal=Window Shrink Horizontal
 Window Grow Vertical=Window Shrink Vertical
+Window Lower=Window Raise
 Window One Desktop Down=Window One Desktop Up
 Window One Desktop to the Left=Window One Desktop to the Right
 Window One Screen Up=Window One Screen Down
 Window One Screen to the Left=Window One Screen to the Right
-Window Pack Right=Window Pack Left
-Window Pack Up=Window Pack Down
-Window Raise=Window Lower
-Window Shrink Horizontal=Window Grow Horizontal
+Window Pack Down=Window Pack Up
+Window Pack Left=Window Pack Right
+Window to Next Screen=Window to Previous Screen
 Window to Previous Desktop=Window to Next Desktop
-Window to Previous Screen=Window to Next Screen
 view_zoom_in=view_zoom_out
 
 [mediacontrol]
@@ -301,6 +306,8 @@ activate widget 126=none,none,Activate Icons-Only Task Manager Widget
 activate widget 1279=none,none,Activate Pager Widget
 activate widget 1354=none,none,Activate Digital Clock Widget
 activate widget 1379=none,none,Activate Stop Peeking at Desktop Widget
+activate widget 1406=none,none,Activate Fuzzy Clock Widget
+activate widget 1480=none,none,Activate Digital Clock Widget
 activate widget 23=none,none,Activate Window List Widget
 activate widget 57=none,none,Activate Pager Widget
 activate widget 788=none,none,Activate Digital Clock Widget
