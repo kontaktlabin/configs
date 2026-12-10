@@ -1,20 +1,22 @@
 # AGENTS.md
 
 ## Project Overview
-This repository is a centralized management system for personal configuration files (dotfiles) and environment setup scripts. It uses a custom orchestration tool, `bin/configs`, to manage symlinks from this repository to the host system.
+This repository is a centralized management system for personal configuration files (dotfiles) and environment setup scripts. It uses a custom orchestration tool, `bin/configs`, to copy tracked files from this repository to the host system (chezmoi-style, copy-based).
 
 ## Core Tooling: `bin/configs`
 All environment changes should be orchestrated through the `bin/configs` script to ensure proper tracking and idempotency.
 
 ### Common Commands
-- `configs init-host`: Bootstraps a new host profile by creating `configs_map.cfg` and `readme.org`.
-- `configs link <repo_path> <target_path> [map_file]`: Creates a symlink from a repo file to a host path and records it in the mapping database.
-- `configs link-all [map_file]`: Links all assets defined in the provided mapping file.
-- `configs unlink <target_path> [map_file]`: Removes the symlink and restores the original file from `.backup`.
-- `configs unlink-all [map_file]`: Batch unlinks and restores all assets in the mapping file.
-- `configs list [map_file]`: Displays the status (LINKED, UNLINKED, MISSING, etc.) of all tracked files.
-- `configs update`: Performs a `git pull --rebase --autostash` to sync with the remote repository.
-- `configs mkarch [usb_device] [map_file]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
+- `configs init [--host NAME] [-i]`: Bootstraps a new host profile by creating `hosts/<host>/configs_map.cfg` and `readme.org`.
+- `configs sync [--map FILE]`: Copies all assets from the repository to the host and applies map mode/ownership.
+- `configs status [--map FILE]`: Displays the status (SYNCED, OUT OF SYNC, MISSING, etc.) of all tracked files.
+- `configs add <target> [--map FILE]`: Imports a local file into the repository mirror and tracks it.
+- `configs link <repo_path> <target_path> [--map FILE]`: Registers an explicit repository path to a host path.
+- `configs edit <target>`: Opens the repository version of a managed file in `$EDITOR`.
+- `configs diff [<target>]`: Shows differences between repository and host (one file or all).
+- `configs forget <target> [--all] [--map FILE]`: Stops managing a file and restores it from `.backup`.
+- `configs update`: Performs a `git pull --rebase --autostash` to sync with the remote repository, then syncs.
+- `configs mkarch [usb_device] [--map FILE]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
 - `git <args>`: Any arguments not recognized by `configs` are forwarded directly to `git`.
 
 ## Environment Management & Gotchas
@@ -24,6 +26,7 @@ All environment changes should be orchestrated through the `bin/configs` script 
   1. Create a `.backup` of the local file.
   2. If contents differ, attempt an interactive `sdiff` merge.
 - **Path Tokens**: The mapping database (`configs_map.cfg`) uses `$HOME` and `$CONFIGS_DIR` as symbolic path tokens.
+- **Ownership Map Format**: Each `[mappings]` entry is `<target path> = <mode>,<user>,<group>` (for example, `$HOME/.bashrc = 0o644,labin,labin`). Mode is octal and applied with `chmod` during sync. User and group are names, not numeric IDs, and applied with `chown` during sync. `chown` needs root privileges; failures only warn, so the map stays portable across hosts with the same usernames.
 - **Archiso Requirements**: `mkarch` requires `sudo` privileges and the `archiso` package to be installed.
 
 ## Git & Commit Conventions
