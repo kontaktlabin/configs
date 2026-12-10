@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import argparse
 import configparser
+import grp
 import os
+import pwd
 import shutil
 import socket
 import subprocess
@@ -117,8 +119,45 @@ def map_remove(abs_dest, map_file: Path):
     except OSError as e:
         print("❌ Error: Failed to drop entry from configuration mapping file. Error: " + str(e))
 
+# ── Ownership Metadata Helpers ─────────────────────────────────────────────────
+def format_metadata(st):
+    """Render stat metadata as a triple: mode,user,group (names with numeric fallback)."""
+    try:
+        user = pwd.getpwuid(st.st_uid).pw_name
+    except KeyError:
+        user = str(st.st_uid)
+    try:
+        group = grp.getgrgid(st.st_gid).gr_name
+    except KeyError:
+        group = str(st.st_gid)
+    return f"{oct(st.st_mode & 0o777)},{user},{group}"
+
+def apply_metadata(abs_dest, metadata):
+    """Apply a map ownership triple (mode,user,group) to a destination path.
+
+    chmod is always attempted. chown is best-effort: it needs root privileges,
+    so failures only produce a warning.
+    """
+    if not metadata:
+        return
+    parts = [p.strip() for p in metadata.split(",")]
+    try:
+        if parts and parts[0]:
+            os.chmod(abs_dest, int(parts[0], 8))
+    except (ValueError, OSError) as e:
+        print(f"⚠️  Warning: Could not apply mode '{parts[0] if parts else '?'}' to {abs_dest}. Error: {e}")
+    if len(parts) >= 2 and parts[1]:
+        try:
+            uid = pwd.getpwnam(parts[1]).pw_uid
+            gid = pwd.getpwnam(parts[1]).pw_gid
+            if len(parts) >= 3 and parts[2]:
+                gid = grp.getgrnam(parts[2]).gr_gid
+            os.chown(abs_dest, uid, gid)
+        except (KeyError, OSError) as e:
+            print(f"⚠️  Warning: Could not chown {abs_dest} to '{parts[1]}'. Error: {e}")
+
 # ── Link Lifecycle Helpers ─────────────────────────────────────────────────────
-def link_file(abs_dest, abs_src):
+def link_file(abs_dest, abs_src, desired_metadata=None):
     """Process file syncing, check for updates, handle interactive sdiff merges safely."""
     backup = Path(f"{abs_dest}.backup")
     print(f"DEBUG: link_file called with abs_dest={abs_dest}, abs_src={abs_src}, abs_src_exists={abs_src.exists()}")
@@ -140,8 +179,10 @@ def link_file(abs_dest, abs_src):
             
             if diff_res.returncode == 0:
                 print("   ➜ Contents are identical. Skipping sync.")
+                if desired_metadata:
+                    apply_metadata(abs_dest, desired_metadata)
                 st = os.stat(abs_dest)
-                return f"{oct(st.st_mode & 0o777)},{st.st_uid},{st.st_gid}"
+                return desired_metadata or format_metadata(st)
             
             elif abs_dest.is_dir():
                 print("   ❗ Directory contents differ. Moving local directory to backup and replacing...")
@@ -214,9 +255,11 @@ def link_file(abs_dest, abs_src):
             shutil.copy2(abs_src, abs_dest)
             
         print("🔗 Copied file:\\n   ↳ Source: " + str(abs_src) + "\\n   ↳ Destination: " + str(abs_dest))
-        
+
+        if desired_metadata:
+            apply_metadata(abs_dest, desired_metadata)
         st = os.stat(abs_dest)
-        metadata = f"{oct(st.st_mode & 0o777)},{st.st_uid},{st.st_gid}"
+        metadata = desired_metadata or format_metadata(st)
         return metadata
     except OSError as link_err:
         print("❌ Error: Failed to copy and link target. Error: " + str(link_err))
@@ -448,14 +491,14 @@ def handle_sync(args):
     print("⚙️  Active Profile Manifest: " + str(map_file))
     config = load_maps(map_file)
     if config.has_section("mappings"):
-        for raw_dest, _ in config.items("mappings"):
+        for raw_dest, metadata in config.items("mappings"):
             print("─" * 80)
             abs_dest, _ = expand_paths(raw_dest)
             abs_src = get_repo_src(abs_dest, host_name)
             if not abs_src:
                 print("❌ Error: Could not derive repo mirror path for " + raw_dest)
                 continue
-            metadata = link_file(abs_dest, abs_src)
+            metadata = link_file(abs_dest, abs_src, desired_metadata=metadata)
             if metadata:
                 map_add(abs_dest, metadata, map_file)
 
@@ -633,8 +676,11 @@ def handle_link(args):
         except OSError as e:
             print("❌ Error: Failed to import asset into repository. " + str(e))
             sys.exit(1)
-    
-    metadata = link_file(abs_dest, abs_src)
+
+    config = load_maps(map_file)
+    raw_dest, _ = serialize_paths(abs_dest)
+    desired = config.get("mappings", raw_dest) if config.has_option("mappings", raw_dest) else None
+    metadata = link_file(abs_dest, abs_src, desired_metadata=desired)
     if metadata:
         map_add(abs_dest, metadata, map_file)
 
