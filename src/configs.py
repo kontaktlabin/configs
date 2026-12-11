@@ -234,7 +234,7 @@ def link_file(abs_dest, abs_src, desired_metadata=None):
                     print("   ❌ Aborting execution loop branch to protect unmerged local state settings.")
                     if orig_backup.exists(): orig_backup.unlink()
                     return None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - defensive catch-all for conflict resolution
             print("❌ Error: Environment conflict resolution failure. Trace: " + str(e))
             return None
             
@@ -502,6 +502,127 @@ def handle_sync(args):
             if metadata:
                 map_add(abs_dest, metadata, map_file)
 
+def handle_collect(args):
+    """Reverse-sync: pull drift from tracked host files back into the repository mirror."""
+    host_name = get_hostname()
+    map_file = resolve_mapping_file(args, "collect")
+    dry_run = getattr(args, "dry_run", False)
+
+    if not map_file.exists():
+        print("❌ Error: Map profile missing. Run 'configs init' first.")
+        sys.exit(1)
+
+    print("⚙️  Active Profile Manifest: " + str(map_file))
+    if dry_run:
+        print("🔍 DRY RUN: Repository files will not be modified.")
+    config = load_maps(map_file)
+    c_total, c_synced, c_collected, c_dirs, c_missing = 0, 0, 0, 0, 0
+
+    if config.has_section("mappings"):
+        for raw_dest, _ in sorted(config.items("mappings")):
+            c_total += 1
+            abs_dest, _ = expand_paths(raw_dest)
+            abs_src = get_repo_src(abs_dest, host_name)
+
+            # Host asset missing: skip and report. Never delete the repo copy.
+            if not abs_dest.exists():
+                print("─" * 80)
+                print("   ⚠️  Host asset missing, skipping (repo copy preserved): " + str(abs_dest))
+                c_missing += 1
+                continue
+
+            if not abs_src:
+                print("─" * 80)
+                print("❌ Error: Could not derive repo mirror path for " + raw_dest)
+                continue
+
+            # Directory entries cannot be sdiff-merged: replace repo tree with host tree.
+            if abs_dest.is_dir() or abs_src.is_dir():
+                diff_res = subprocess.run(["diff", "-qr", str(abs_src), str(abs_dest)],
+                                          check=False, capture_output=True)
+                if diff_res.returncode == 0:
+                    continue
+                print("─" * 80)
+                if dry_run:
+                    print("   ⚠️  Directory contents differ (dry run: no changes made): " + str(abs_dest))
+                    c_collected += 1
+                else:
+                    print("   ❗ Directory contents differ. Replacing repo tree with host tree...")
+                    try:
+                        shutil.copytree(abs_dest, abs_src, dirs_exist_ok=True)
+                        print("   ✅ Collected directory into repo: " + str(abs_src))
+                        c_dirs += 1
+                    except OSError as dir_err:
+                        print("   ❌ Error: Failed to collect directory. " + str(dir_err))
+                continue
+
+            # Tracked file missing from repo mirror: pull host content in.
+            if not abs_src.exists():
+                print("─" * 80)
+                if dry_run:
+                    print("   ⚠️  Repo mirror missing, would collect host file (dry run: no change): " + str(abs_dest))
+                    c_collected += 1
+                else:
+                    try:
+                        abs_src.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(abs_dest, abs_src)
+                        print("   ✅ Collected new host file into repo mirror: " + str(abs_src))
+                        c_collected += 1
+                    except OSError as copy_err:
+                        print("   ❌ Error: Failed to collect host file. " + str(copy_err))
+                continue
+
+            # File contents identical: nothing to do.
+            try:
+                with open(abs_dest, 'rb') as f_host, open(abs_src, 'rb') as f_repo:
+                    if f_host.read() == f_repo.read():
+                        c_synced += 1
+                        continue
+            except OSError as cmp_err:
+                print("─" * 80)
+                print("   ❌ Error: Failed comparing host and repo assets. " + str(cmp_err))
+                continue
+
+            # File contents differ: interactive sdiff merge (repo left, host right).
+            print("─" * 80)
+            print("   ❗ Contents differ from repo asset: " + str(abs_dest))
+            print("   Instructions: l = keep repo · r = take host · eb = edit both · q = cancel")
+            print("   " + "─" * 80)
+
+            if dry_run:
+                print("   🔍 DRY RUN: Would open sdiff merge session for " + str(abs_src))
+                c_collected += 1
+                continue
+
+            tmp_merge = subprocess.check_output(["mktemp"]).decode().strip()
+            orig_backup = Path(f"{abs_src}.orig")
+            shutil.copy(abs_src, orig_backup)
+            print("   📦 Backup: Created temporary pre-merge safe copy at " + str(orig_backup))
+
+            merge_success = False
+            try:
+                print("   ❗ Launching native terminal merge session...")
+                status = os.system(f"sdiff -s -o '{tmp_merge}' '{abs_src}' '{abs_dest}'")
+                exit_code = os.WEXITSTATUS(status) if hasattr(os, "WEXITSTATUS") else status
+
+                if exit_code in (0, 1) and os.path.exists(tmp_merge) and os.path.getsize(tmp_merge) > 0:
+                    shutil.move(tmp_merge, abs_src)
+                    print("   ✅ Success: Host changes collected into repo file:\n      ↳ " + str(abs_src))
+                    merge_success = True
+                else:
+                    print("   ❌ Warning: Merge session cancelled, exited, or empty. Repo asset untouched.")
+                    if os.path.exists(tmp_merge): os.remove(tmp_merge)
+            except (OSError, subprocess.SubprocessError) as merge_err:
+                print("   ❌ Warning: Structural merge execution failed. Error: " + str(merge_err))
+                if os.path.exists(tmp_merge): os.remove(tmp_merge)
+
+            if orig_backup.exists(): orig_backup.unlink()
+            if merge_success:
+                c_collected += 1
+
+    print("─" * 120)
+    print(f"📊 COLLECT SUMMARY: Total: {c_total}  |  Synced: {c_synced}  |  Collected: {c_collected}  |  Dirs Updated: {c_dirs}  |  Host Missing: {c_missing}\n")
+
 def handle_add(args):
     abs_dest = Path(args.target).expanduser().absolute()
     abs_src = get_repo_src(abs_dest, get_hostname())
@@ -720,6 +841,12 @@ def main():
     sync_p.add_argument("--map", help="Override the default mapping file")
     sync_p.set_defaults(map=None)
 
+    # collect (reverse sync: host -> repository)
+    collect_p = subparsers.add_parser("collect", help="Reverse-sync: pull drift from tracked host files into the repository mirror")
+    collect_p.add_argument("--map", help="Override the default mapping file")
+    collect_p.add_argument("--dry-run", action="store_true", help="Report drift without modifying repository files")
+    collect_p.set_defaults(map=None)
+
     # add
     add_p = subparsers.add_parser("add", help="Add a local file to the repository and track it")
     add_p.add_argument("target", help="Path to the local file/dir to add")
@@ -784,6 +911,8 @@ def main():
             handle_init(args)
         elif args.cmd == "sync":
             handle_sync(args)
+        elif args.cmd == "collect":
+            handle_collect(args)
         elif args.cmd == "add":
             handle_add(args)
         elif args.cmd == "status":

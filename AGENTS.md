@@ -15,6 +15,7 @@ All environment changes should be orchestrated through the `bin/configs` script 
 - `configs edit <target>`: Opens the repository version of a managed file in `$EDITOR`.
 - `configs diff [<target>]`: Shows differences between repository and host (one file or all).
 - `configs forget <target> [--all] [--map FILE]`: Stops managing a file and restores it from `.backup`.
+- `configs collect [--dry-run] [--map FILE]`: Reverse-syncs tracked files from host back to the repository (drift detection). Runs an interactive `sdiff` merge per changed file; never deletes repository copies. Leaves the working tree dirty for you to review and commit.
 - `configs update`: Performs a `git pull --rebase --autostash` to sync with the remote repository, then syncs.
 - `configs mkarch [usb_device] [--map FILE]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
 - `git <args>`: Any arguments not recognized by `configs` are forwarded directly to `git`.
