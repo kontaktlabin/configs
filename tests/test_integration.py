@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
 
 class TestIntegration(unittest.TestCase):
     def setUp(self):
@@ -13,15 +15,15 @@ class TestIntegration(unittest.TestCase):
         self.repo_dir = self.test_dir / "repo"
         self.repo_dir.mkdir()
         
-        # We need a mock 'bin/configs' in our test dir
-        # Copy original bin/configs to the test dir
+        # The live system launches src/configs.py via a bash wrapper; in tests we
+        # use the Python source directly as the executable entry point.
         self.bin_dir = self.test_dir / "bin"
         self.bin_dir.mkdir()
-        shutil.copy(os.path.abspath("bin/configs"), self.bin_dir / "configs")
+        shutil.copy(REPO_ROOT / "src" / "configs.py", self.bin_dir / "configs")
         
-        # Also copy src to the test dir so the copied bin/configs can find it
+        # Also copy src to the test dir so imports of 'src.configs' still work
         self.src_dir = self.test_dir / "src"
-        shutil.copytree(os.path.abspath("src"), self.src_dir, dirs_exist_ok=True)
+        shutil.copytree(REPO_ROOT / "src", self.src_dir, dirs_exist_ok=True)
 
         self.chmod_bin = self.bin_dir / "configs"
         os.chmod(self.chmod_bin, 0o755)
@@ -37,13 +39,14 @@ class TestIntegration(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.test_dir)
     
-    def run_configs(self, args):
+    def run_configs(self, args, stdin_data=None):
         result = subprocess.run(
             [str(self.chmod_bin)] + args,
             env=self.env,
             capture_output=True,
             text=True,
             check=False,
+            input=stdin_data,
         )
         return result
     
@@ -98,6 +101,34 @@ class TestIntegration(unittest.TestCase):
         # For testing purposes, let's check if it at least tries to sync or reports something
         self.assertIn("⚙️  Active Profile Manifest", sync_result.stdout)
         
+    def test_collect(self):
+        # 1. Init and add a tracked file
+        self.run_configs(["init"])
+        test_file = self.test_dir / "collect_me.txt"
+        test_file.write_text("host content")
+        self.run_configs(["add", str(test_file)])
+
+        repo_file = self.repo_dir / "hosts/test-host" / test_file.relative_to("/")
+        self.assertEqual(repo_file.read_text(), "host content")
+
+        # 2. Drift: modify the host copy only
+        test_file.write_text("host changed")
+
+        # 3. Collect with piped 'r' commands to drive sdiff (take host side)
+        result = self.run_configs(["collect"], stdin_data="r\n" * 8)
+        self.assertIn("COLLECT SUMMARY", result.stdout)
+        self.assertEqual(repo_file.read_text(), "host changed")
+
+        # 4. Dry run must not modify the repo mirror
+        test_file.write_text("host drift again")
+        dry_result = self.run_configs(["collect", "--dry-run"])
+        self.assertIn("DRY RUN", dry_result.stdout)
+        self.assertEqual(repo_file.read_text(), "host changed")
+
+        # 5. Cancel merge ('q') leaves the repo copy untouched
+        self.run_configs(["collect"], stdin_data="q\n")
+        self.assertEqual(repo_file.read_text(), "host changed")
+
     def test_forget(self):
         self.run_configs(["init"])
         test_file = self.test_dir / "forget_me.txt"
