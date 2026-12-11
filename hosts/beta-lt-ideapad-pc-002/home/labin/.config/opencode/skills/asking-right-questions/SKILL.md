@@ -14,7 +14,8 @@ This skill defines when to ask, when not to ask, and how to phrase questions.
 ## Core Policy
 
 - Ask only when blocked. Blocked means: correct progress is not possible without an answer.
-- Never ask for facts you can find. Read code, config, git history, and session context first.
+- Ask the user about intent and decisions first.
+- Ask only meaningful questions. Do not ask facts that you can check in the project or on the web.
 - Every question must unblock immediately. One answer must remove the ambiguity.
 - Do not guess on high-impact decisions. A wrong guess costs more than a question.
 
@@ -33,7 +34,8 @@ Ask the user when any of these is true:
 
 Do not ask when:
 
-- The answer exists in the codebase, config files, or git history. Investigate first.
+- The user cannot answer and the answer exists only in code, config, or git history. Then explore.
+- The answer is a fact you can check yourself: file contents, versions, paths, or API behavior live in the project or on the web. Check first, do not ask.
 - The detail is trivial and one obvious default exists.
 - The user already answered it in this session.
 - The user cannot know or control the answer, such as internal implementation details.
@@ -43,13 +45,14 @@ Do not ask when:
 
 Follow these rules when you ask:
 
-1. **Investigate first.** Run reads, greps, and searches before asking. Ask only about what remains unknown.
+1. **Ask about intent and decisions first.** Verify facts yourself: check the project or the web. Ask the user only about what they own.
 2. **Use the `question` tool.** Structured options beat free text. Put a recommended option first and mark it "(Recommended)".
 3. **Batch questions.** Ask 1-3 related questions in one call. Never ask one question per round-trip.
 4. **One decision per question.** Each question maps to exactly one choice.
 5. **Make options mutually exclusive and complete.** Include the likely defaults.
 6. **Phrase for speed.** The user should answer in one click or one short sentence.
 7. **Show context in the question.** State what you already know, so the user sees why you ask.
+8. **Ask meaningful questions only.** Spend questions on decisions the user owns. Facts you can verify belong in a grep or a web search, not a question.
 
 ## After the Answer
 
@@ -63,5 +66,5 @@ Follow these rules when you ask:
 - **Question fatigue**: more than 4 questions in one round, or asking about trivia.
 - **Open-ended asks**: "What do you want?" instead of concrete options.
 - **Guessing on destructive actions**: never delete, overwrite, or force without confirmation.
-- **Asking what code can answer**: "Which function handles auth?" is a grep away.
+- **Exploring when the user can answer**: the user knows their project. Ask first; explore only what they cannot supply.
 - **Re-asking**: repeating a question already answered this session.
