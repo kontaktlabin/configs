@@ -35,4 +35,16 @@ if echo "$CURRENT_COMMIT_MESSAGE" | grep -qE '!![a-zA-Z0-9]+!!'; then
     exit 1
 fi
 
+# --- Project-local hook dispatch (layering: generic global + specific project) ---
+
+# Run <repo>/.githooks/commit-msg when present, so projects can add
+# language-specific message rules. The guard variable stops recursion.
+TOP_LEVEL=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -z "$CONFIGS_HOOK_DISPATCH" ] && [ -n "$TOP_LEVEL" ] && [ -x "$TOP_LEVEL/.githooks/commit-msg" ]; then
+    CONFIGS_HOOK_DISPATCH=1
+    export CONFIGS_HOOK_DISPATCH
+    echo "--- Running project hook: .githooks/commit-msg ---"
+    "$TOP_LEVEL/.githooks/commit-msg" "$@" || exit 1
+fi
+
 exit 0

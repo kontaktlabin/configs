@@ -2,3 +2,4 @@
 environment.d/session.conf
 *.backup
 *.orig
+__pycache__/

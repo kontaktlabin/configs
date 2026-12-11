@@ -1,6 +1,6 @@
 [core]
 	editor = emacsclient -c
-	hooksPath = /home/labin/ws/i/configs/git/githooks/
+	hooksPath = ~/.config/git/githooks
 
 [user]
 	email = kontaktlabin@gmail.com

@@ -1,8 +1,78 @@
 #!/bin/sh
 
-# Runs before any commit. General pre-commit linting and checks.
+# Runs before any commit. Generic checks: test suite + linting, then
+# project-local hook dispatch.
 
 echo "--- Running Pre-Commit Checks ---"
+
+# --- Test Suite (language-agnostic) ---
+
+# Detect the project's native test runner from indicator files and run it.
+# A failing test blocks the commit. Repos with no detectable test setup are
+# skipped. Git runs hooks from the top level of the working tree.
+run_tests() {
+    if [ -f pyproject.toml ] || [ -f setup.py ] || [ -f requirements.txt ]; then
+        echo "[INFO] Detected Python project. Running tests..."
+        if [ -f tox.ini ] || grep -q '^\[.*tox' pyproject.toml 2>/dev/null; then
+            if command -v tox >/dev/null 2>&1; then
+                tox || exit 1
+            else
+                echo "WARN: tox not installed; skipping tests."
+            fi
+        elif command -v pytest >/dev/null 2>&1; then
+            pytest || exit 1
+        elif [ -d tests ]; then
+            python3 -m unittest discover -s tests || exit 1
+        else
+            echo "WARN: no Python test runner found; skipping tests."
+        fi
+    elif [ -f package.json ]; then
+        echo "[INFO] Detected Node.js project. Running tests..."
+        if command -v npm >/dev/null 2>&1; then
+            npm test --if-present || exit 1
+        else
+            echo "WARN: npm not installed; skipping tests."
+        fi
+    elif [ -f Cargo.toml ]; then
+        echo "[INFO] Detected Rust project. Running tests..."
+        if command -v cargo >/dev/null 2>&1; then
+            cargo test || exit 1
+        else
+            echo "WARN: cargo not installed; skipping tests."
+        fi
+    elif [ -f go.mod ]; then
+        echo "[INFO] Detected Go project. Running tests..."
+        if command -v go >/dev/null 2>&1; then
+            go test ./... || exit 1
+        else
+            echo "WARN: go not installed; skipping tests."
+        fi
+    elif [ -f Makefile ] && make -n test >/dev/null 2>&1; then
+        echo "[INFO] Detected Makefile test target. Running tests..."
+        make test || exit 1
+    elif [ -d tests ]; then
+        echo "[INFO] Detected tests/ directory. Running Python unittest..."
+        python3 -m unittest discover -s tests || exit 1
+    else
+        echo "[INFO] No test runner detected; skipping tests."
+    fi
+}
+
+# --- Project-local hook dispatch (layering: generic global + specific project) ---
+
+# Run <repo>/.githooks/pre-commit when present, so projects can add
+# language-specific checks on top of the generic global hooks.
+# The guard variable stops recursion when a project hook chains
+# back to the global hooks.
+TOP_LEVEL=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -z "$CONFIGS_HOOK_DISPATCH" ] && [ -n "$TOP_LEVEL" ] && [ -x "$TOP_LEVEL/.githooks/pre-commit" ]; then
+    CONFIGS_HOOK_DISPATCH=1
+    export CONFIGS_HOOK_DISPATCH
+    echo "--- Running project hook: .githooks/pre-commit ---"
+    "$TOP_LEVEL/.githooks/pre-commit" || exit 1
+fi
+
+run_tests
 
 # Get list of staged files (Added, Copied, Modified, Renamed)
 STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)
