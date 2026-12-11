@@ -480,9 +480,9 @@ def handle_init(args):
         print("❌ Error: Failed to write configuration workspace files securely. Error: " + str(e))
         sys.exit(1)
 
-def handle_sync(args):
+def handle_push(args):
     host_name = get_hostname()
-    map_file = resolve_mapping_file(args, "sync")
+    map_file = resolve_mapping_file(args, "push")
     
     if not map_file.exists():
         print("❌ Error: Map profile missing. Run 'configs init' first.")
@@ -502,10 +502,10 @@ def handle_sync(args):
             if metadata:
                 map_add(abs_dest, metadata, map_file)
 
-def handle_collect(args):
-    """Reverse-sync: pull drift from tracked host files back into the repository mirror."""
+def handle_pull(args):
+    """Pull drift from tracked host files back into the repository mirror."""
     host_name = get_hostname()
-    map_file = resolve_mapping_file(args, "collect")
+    map_file = resolve_mapping_file(args, "pull")
     dry_run = getattr(args, "dry_run", False)
 
     if not map_file.exists():
@@ -621,7 +621,7 @@ def handle_collect(args):
                 c_collected += 1
 
     print("─" * 120)
-    print(f"📊 COLLECT SUMMARY: Total: {c_total}  |  Synced: {c_synced}  |  Collected: {c_collected}  |  Dirs Updated: {c_dirs}  |  Host Missing: {c_missing}\n")
+    print(f"📊 PULL SUMMARY: Total: {c_total}  |  Synced: {c_synced}  |  Pulled: {c_collected}  |  Dirs Updated: {c_dirs}  |  Host Missing: {c_missing}\n")
 
 def handle_add(args):
     abs_dest = Path(args.target).expanduser().absolute()
@@ -807,8 +807,8 @@ def handle_link(args):
 
 def handle_update(args):
     update_repository_with_remote()
-    print("🔄 Initializing automatic synchronization after update...")
-    handle_sync(args)
+    print("🔄 Initializing automatic push after update...")
+    handle_push(args)
 
 def handle_mkarch(args):
     host_name = get_hostname()
@@ -836,16 +836,16 @@ def main():
     init_p.add_argument("--interactive", "-i", action="store_true", help="Interactive hostname builder")
     init_p.set_defaults(map=None)
 
-    # sync (replaces apply)
-    sync_p = subparsers.add_parser("sync", help="Sync all configurations from the repository to the host")
-    sync_p.add_argument("--map", help="Override the default mapping file")
-    sync_p.set_defaults(map=None)
+    # push (repo -> host)
+    push_p = subparsers.add_parser("push", help="Push all configurations from the repository to the host")
+    push_p.add_argument("--map", help="Override the default mapping file")
+    push_p.set_defaults(map=None)
 
-    # collect (reverse sync: host -> repository)
-    collect_p = subparsers.add_parser("collect", help="Reverse-sync: pull drift from tracked host files into the repository mirror")
-    collect_p.add_argument("--map", help="Override the default mapping file")
-    collect_p.add_argument("--dry-run", action="store_true", help="Report drift without modifying repository files")
-    collect_p.set_defaults(map=None)
+    # pull (host -> repo)
+    pull_p = subparsers.add_parser("pull", help="Pull drift from tracked host files into the repository mirror")
+    pull_p.add_argument("--map", help="Override the default mapping file")
+    pull_p.add_argument("--dry-run", action="store_true", help="Report drift without modifying repository files")
+    pull_p.set_defaults(map=None)
 
     # add
     add_p = subparsers.add_parser("add", help="Add a local file to the repository and track it")
@@ -885,7 +885,7 @@ def main():
     link_p.set_defaults(map=None)
 
     # update
-    update_p = subparsers.add_parser("update", help="Pull latest changes and run sync")
+    update_p = subparsers.add_parser("update", help="Pull latest changes and run push")
     update_p.add_argument("--map", help="Override the default mapping file")
     update_p.set_defaults(map=None)
 
@@ -898,21 +898,17 @@ def main():
     args = parser.parse_args()
 
     if args.cmd is None:
-        print("🔀 Command not captured by internal configs layer. Forwarding to Git...")
-        try:
-            subprocess.run(["git", "-C", str(CONFIGS_DIR)] + sys.argv[1:], check=True)
-        except subprocess.CalledProcessError as e:
-            sys.exit(e.returncode)
-        return
+        parser.print_help()
+        sys.exit(1)
 
     # Dispatch
     try:
         if args.cmd == "init":
             handle_init(args)
-        elif args.cmd == "sync":
-            handle_sync(args)
-        elif args.cmd == "collect":
-            handle_collect(args)
+        elif args.cmd == "push":
+            handle_push(args)
+        elif args.cmd == "pull":
+            handle_pull(args)
         elif args.cmd == "add":
             handle_add(args)
         elif args.cmd == "status":

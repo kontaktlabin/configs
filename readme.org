@@ -18,8 +18,8 @@ $HOME/.config/example = 0o644,labin,labin
 
 - The left side is the target path on the host. The right side is the ownership triple: `mode,user,group`.
 - Path tokens `$HOME` and `$CONFIGS_DIR` expand at runtime.
-- `mode` is an octal permission value. `configs` applies it with `chmod` during sync.
-- `user` and `group` are names, not numeric IDs. `configs` applies them with `chown` during sync.
+- `mode` is an octal permission value. `configs` applies it with `chmod` during push.
+- `user` and `group` are names, not numeric IDs. `configs` applies them with `chown` during push.
 - `chown` needs root privileges. Failures only produce a warning; the file stays owned by the current user.
 - Names resolve through the local system database. The same map works on any host that uses the same usernames.
 

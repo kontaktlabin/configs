@@ -78,12 +78,12 @@ class TestIntegration(unittest.TestCase):
         self.assertIn("✅ SYNCED", status_result.stdout)
         self.assertIn("my_config.txt", status_result.stdout)
     
-    def test_sync(self):
+    def test_push(self):
         # 1. Init
         self.run_configs(["init"])
         
         # 2. Add a file
-        test_file = self.test_dir / "sync_test.txt"
+        test_file = self.test_dir / "push_test.txt"
         test_file.write_text("initial")
         self.run_configs(["add", str(test_file)])
         
@@ -94,17 +94,17 @@ class TestIntegration(unittest.TestCase):
         repo_file = self.repo_dir / "hosts/test-host" / rel_path
         repo_file.write_text("updated")
         
-        # 4. Run sync
-        sync_result = self.run_configs(["sync"])
-        # In this environment, sync might report conflict if the local file is not identical.
-        # But if we modify the repo and then sync, it should update the local.
-        # For testing purposes, let's check if it at least tries to sync or reports something
-        self.assertIn("⚙️  Active Profile Manifest", sync_result.stdout)
+        # 4. Run push
+        push_result = self.run_configs(["push"])
+        # In this environment, push might report conflict if the local file is not identical.
+        # But if we modify the repo and then push, it should update the local.
+        # For testing purposes, let's check if it at least tries to push or reports something
+        self.assertIn("⚙️  Active Profile Manifest", push_result.stdout)
         
-    def test_collect(self):
+    def test_pull(self):
         # 1. Init and add a tracked file
         self.run_configs(["init"])
-        test_file = self.test_dir / "collect_me.txt"
+        test_file = self.test_dir / "pull_me.txt"
         test_file.write_text("host content")
         self.run_configs(["add", str(test_file)])
 
@@ -114,19 +114,19 @@ class TestIntegration(unittest.TestCase):
         # 2. Drift: modify the host copy only
         test_file.write_text("host changed")
 
-        # 3. Collect with piped 'r' commands to drive sdiff (take host side)
-        result = self.run_configs(["collect"], stdin_data="r\n" * 8)
-        self.assertIn("COLLECT SUMMARY", result.stdout)
+        # 3. Pull with piped 'r' commands to drive sdiff (take host side)
+        result = self.run_configs(["pull"], stdin_data="r\n" * 8)
+        self.assertIn("PULL SUMMARY", result.stdout)
         self.assertEqual(repo_file.read_text(), "host changed")
 
         # 4. Dry run must not modify the repo mirror
         test_file.write_text("host drift again")
-        dry_result = self.run_configs(["collect", "--dry-run"])
+        dry_result = self.run_configs(["pull", "--dry-run"])
         self.assertIn("DRY RUN", dry_result.stdout)
         self.assertEqual(repo_file.read_text(), "host changed")
 
         # 5. Cancel merge ('q') leaves the repo copy untouched
-        self.run_configs(["collect"], stdin_data="q\n")
+        self.run_configs(["pull"], stdin_data="q\n")
         self.assertEqual(repo_file.read_text(), "host changed")
 
     def test_forget(self):

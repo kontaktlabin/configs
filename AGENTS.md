@@ -8,17 +8,16 @@ All environment changes should be orchestrated through the `bin/configs` script 
 
 ### Common Commands
 - `configs init [--host NAME] [-i]`: Bootstraps a new host profile by creating `hosts/<host>/configs_map.cfg` and `readme.org`.
-- `configs sync [--map FILE]`: Copies all assets from the repository to the host and applies map mode/ownership.
+- `configs push [--map FILE]`: Copies all assets from the repository to the host and applies map mode/ownership.
 - `configs status [--map FILE]`: Displays the status (SYNCED, OUT OF SYNC, MISSING, etc.) of all tracked files.
 - `configs add <target> [--map FILE]`: Imports a local file into the repository mirror and tracks it.
 - `configs link <repo_path> <target_path> [--map FILE]`: Registers an explicit repository path to a host path.
 - `configs edit <target>`: Opens the repository version of a managed file in `$EDITOR`.
 - `configs diff [<target>]`: Shows differences between repository and host (one file or all).
 - `configs forget <target> [--all] [--map FILE]`: Stops managing a file and restores it from `.backup`.
-- `configs collect [--dry-run] [--map FILE]`: Reverse-syncs tracked files from host back to the repository (drift detection). Runs an interactive `sdiff` merge per changed file; never deletes repository copies. Leaves the working tree dirty for you to review and commit.
-- `configs update`: Performs a `git pull --rebase --autostash` to sync with the remote repository, then syncs.
+- `configs pull [--dry-run] [--map FILE]`: Pulls tracked files from host back to the repository (drift detection). Runs an interactive `sdiff` merge per changed file; never deletes repository copies. Leaves the working tree dirty for you to review and commit.
+- `configs update`: Performs a `git pull --rebase --autostash` to sync with the remote repository, then pushes.
 - `configs mkarch [usb_device] [--map FILE]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
-- `git <args>`: Any arguments not recognized by `configs` are forwarded directly to `git`.
 
 ## Environment Management & Gotchas
 - **Hardcoded Workspace**: `bin/configs` expects the repository to be at `~/ws/i/configs`.
@@ -27,7 +26,7 @@ All environment changes should be orchestrated through the `bin/configs` script 
   1. Create a `.backup` of the local file.
   2. If contents differ, attempt an interactive `sdiff` merge.
 - **Path Tokens**: The mapping database (`configs_map.cfg`) uses `$HOME` and `$CONFIGS_DIR` as symbolic path tokens.
-- **Ownership Map Format**: Each `[mappings]` entry is `<target path> = <mode>,<user>,<group>` (for example, `$HOME/.bashrc = 0o644,labin,labin`). Mode is octal and applied with `chmod` during sync. User and group are names, not numeric IDs, and applied with `chown` during sync. `chown` needs root privileges; failures only warn, so the map stays portable across hosts with the same usernames.
+- **Ownership Map Format**: Each `[mappings]` entry is `<target path> = <mode>,<user>,<group>` (for example, `$HOME/.bashrc = 0o644,labin,labin`). Mode is octal and applied with `chmod` during push. User and group are names, not numeric IDs, and applied with `chown` during push. `chown` needs root privileges; failures only warn, so the map stays portable across hosts with the same usernames.
 - **Archiso Requirements**: `mkarch` requires `sudo` privileges and the `archiso` package to be installed.
 - **Git Hook Layering**: The global hooks in `hosts/<host>/home/labin/.config/git/githooks/` run generic checks (lint + language-agnostic test detection) and then dispatch to a project-local `.githooks/<hook>` when present (Pattern A: zero per-repo config). The dispatch guard `CONFIGS_HOOK_DISPATCH=1` prevents recursion. Pattern B is possible for projects that want explicit control: run `git config core.hooksPath .githooks` in the project, and have the project hook chain to the global hook explicitly. Only one `core.hooksPath` applies per repository; repo-local config overrides global.
 - **Language-Agnostic Test Step**: The global `pre-commit` hook detects the project type from indicator files and runs the native test runner: Python (`pyproject.toml`/`setup.py`/`requirements.txt`) → tox/pytest/unittest, Node (`package.json`) → `npm test`, Rust (`Cargo.toml`) → `cargo test`, Go (`go.mod`) → `go test`, `Makefile` → `make test`, bare `tests/` directory → `python3 -m unittest discover`. A failing test blocks the commit; undetectable projects are skipped.
