@@ -312,6 +312,7 @@ activate widget 1556=none,none,Activate Digital Clock Widget
 activate widget 1585=none,none,Activate Digital Clock Widget
 activate widget 1642=none,none,Activate Icons-Only Task Manager Widget
 activate widget 1648=none,none,Activate Digital Clock Widget
+activate widget 1778=none,none,Activate Minimize All Windows Widget
 activate widget 23=none,none,Activate Window List Widget
 activate widget 57=none,none,Activate Pager Widget
 activate widget 788=none,none,Activate Digital Clock Widget
