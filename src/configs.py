@@ -58,10 +58,14 @@ def get_repo_src(abs_dest, host_name):
 
 # ── Dynamic Target Map Resolution Core ──────────────────────────────────────────
 def resolve_mapping_file(args, cmd):
-    """Determine mapping file path via args.map or fallback hostname auto-detection."""
+    """Determine mapping file path via args.map, args.host, or hostname auto-detection."""
     map_val = getattr(args, 'map', None)
     if map_val:
         return Path(map_val).expanduser().absolute()
+
+    host_val = getattr(args, 'host', None)
+    if host_val:
+        return (CONFIGS_DIR / "hosts" / host_val / "configs_map.cfg").absolute()
 
     # Contextual Auto-Detection Mode: Fallback lookup using active machine hostname
     current_host = get_hostname()
@@ -795,6 +799,7 @@ def handle_link(args):
     class DummyArgs: pass
     da = DummyArgs()
     da.map = args.map
+    da.host = getattr(args, 'host', None)
     map_file = resolve_mapping_file(da, "link")
 
     print("🎬 Explicitly registering link process...\n   ↳ Real Repo Path: " + str(abs_src) + "\n   ↳ Real Home Path: " + str(abs_dest))
@@ -853,11 +858,13 @@ def main():
     # push (repo -> host)
     push_p = subparsers.add_parser("push", help="Push all configurations from the repository to the host")
     push_p.add_argument("--map", help="Override the default mapping file")
+    push_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     push_p.set_defaults(map=None)
 
     # pull (host -> repo)
     pull_p = subparsers.add_parser("pull", help="Pull drift from tracked host files into the repository mirror")
     pull_p.add_argument("--map", help="Override the default mapping file")
+    pull_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     pull_p.add_argument("--dry-run", action="store_true", help="Report drift without modifying repository files")
     pull_p.set_defaults(map=None)
 
@@ -865,17 +872,20 @@ def main():
     add_p = subparsers.add_parser("add", help="Add a local file to the repository and track it")
     add_p.add_argument("target", help="Path to the local file/dir to add")
     add_p.add_argument("--map", help="Override the default mapping file")
+    add_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     add_p.set_defaults(map=None)
 
     # status
     status_p = subparsers.add_parser("status", help="Show status of all tracked files")
     status_p.add_argument("--map", help="Override the default mapping file")
+    status_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     status_p.set_defaults(map=None)
 
     # forget
     forget_p = subparsers.add_parser("forget", help="Stop managing a file and restore it")
     forget_p.add_argument("target", help="Path to the tracked file")
     forget_p.add_argument("--map", help="Override the default mapping file")
+    forget_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     forget_p.add_argument("--all", action="store_true", help="Forget all tracked files (unlink-all)")
     forget_p.set_defaults(map=None)
 
@@ -883,12 +893,14 @@ def main():
     edit_p = subparsers.add_parser("edit", help="Edit the repository version of a managed file")
     edit_p.add_argument("target", help="Path to the managed file")
     edit_p.add_argument("--map", help="Override the default mapping file")
+    edit_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     edit_p.set_defaults(map=None)
 
     # diff
     diff_p = subparsers.add_parser("diff", help="Show differences between repository and host")
     diff_p.add_argument("target", nargs="?", help="Specific file to diff (optional)")
     diff_p.add_argument("--map", help="Override the default mapping file")
+    diff_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     diff_p.set_defaults(map=None)
 
     # link (explicit)
@@ -896,17 +908,20 @@ def main():
     link_p.add_argument("repo", help="Path in the repository")
     link_p.add_argument("target", help="Path in the home directory")
     link_p.add_argument("--map", help="Override the default mapping file")
+    link_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     link_p.set_defaults(map=None)
 
     # update
     update_p = subparsers.add_parser("update", help="Pull latest changes and run push")
     update_p.add_argument("--map", help="Override the default mapping file")
+    update_p.add_argument("--host", help="Target host profile name (hosts/<NAME>/configs_map.cfg)")
     update_p.set_defaults(map=None)
 
     # mkarch
     mkarch_p = subparsers.add_parser("mkarch", help="Build customized Arch Linux ISO")
     mkarch_p.add_argument("usb", help="USB device to deploy to")
     mkarch_p.add_argument("--map", help="Override the default mapping file")
+    mkarch_p.add_argument("--host", help="Target host profile name (labels the ISO hostname)")
     mkarch_p.set_defaults(map=None)
 
     args = parser.parse_args()
