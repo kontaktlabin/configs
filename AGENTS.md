@@ -1,13 +1,13 @@
 # AGENTS.md
 
 ## Project Overview
-This repository is a centralized management system for personal configuration files (dotfiles) and environment setup scripts. It uses a custom orchestration tool, `bin/configs`, to copy tracked files from this repository to the host system (chezmoi-style, copy-based).
+This repository is a centralized management system for personal configuration files (dotfiles) and environment setup scripts. It uses a custom orchestration tool, `src/configs.py`, to copy tracked files from this repository to the host system (chezmoi-style, copy-based). The tool is invoked on hosts via the `~/.local/bin/configs` bash wrapper, which execs `python3 ~/ws/i/configs/src/configs.py "$@"`.
 
-## Core Tooling: `bin/configs`
-All environment changes should be orchestrated through the `bin/configs` script to ensure proper tracking and idempotency.
+## Core Tooling: `configs`
+All environment changes should be orchestrated through the `configs` command to ensure proper tracking and idempotency. Every subcommand accepts `--map FILE` (explicit map path) or `--host NAME` (profile under `hosts/<NAME>/configs_map.cfg`); with neither, the local hostname selects the profile.
 
 ### Common Commands
-- `configs init [--host NAME] [-i]`: Bootstraps a new host profile by creating `hosts/<host>/configs_map.cfg` and `readme.org`.
+- `configs init [--host NAME] [--from-host EXISTING] [-i]`: Bootstraps a new host profile by creating `hosts/<host>/configs_map.cfg` and `readme.org`. With `--from-host`, seeds the new profile from an existing one (see Off-Host Profile Preparation).
 - `configs push [--map FILE]`: Copies all assets from the repository to the host and applies map mode/ownership.
 - `configs status [--map FILE]`: Displays the status (SYNCED, OUT OF SYNC, MISSING, etc.) of all tracked files.
 - `configs add <target> [--map FILE]`: Imports a local file into the repository mirror and tracks it.
@@ -20,7 +20,7 @@ All environment changes should be orchestrated through the `bin/configs` script 
 - `configs mkarch [usb_device] [--map FILE]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
 
 ## Environment Management & Gotchas
-- **Hardcoded Workspace**: `bin/configs` expects the repository to be at `~/ws/i/configs`.
+- **Hardcoded Workspace**: `src/configs.py` expects the repository to be at `~/ws/i/configs`.
 - **Symlink-First Workflow**: Do NOT edit files directly in `$HOME`. Edit the version in this repository, then use `configs link` to update the host.
 - **Conflict Resolution**: When linking a file that already exists at the destination and is NOT a symlink, `configs link` will:
   1. Create a `.backup` of the local file.
@@ -30,6 +30,20 @@ All environment changes should be orchestrated through the `bin/configs` script 
 - **Archiso Requirements**: `mkarch` requires `sudo` privileges and the `archiso` package to be installed.
 - **Git Hook Layering**: The global hooks in `hosts/<host>/home/labin/.config/git/githooks/` run generic checks (lint + language-agnostic test detection) and then dispatch to a project-local `.githooks/<hook>` when present (Pattern A: zero per-repo config). The dispatch guard `CONFIGS_HOOK_DISPATCH=1` prevents recursion. Pattern B is possible for projects that want explicit control: run `git config core.hooksPath .githooks` in the project, and have the project hook chain to the global hook explicitly. Only one `core.hooksPath` applies per repository; repo-local config overrides global.
 - **Language-Agnostic Test Step**: The global `pre-commit` hook detects the project type from indicator files and runs the native test runner: Python (`pyproject.toml`/`setup.py`/`requirements.txt`) → tox/pytest/unittest, Node (`package.json`) → `npm test`, Rust (`Cargo.toml`) → `cargo test`, Go (`go.mod`) → `go test`, `Makefile` → `make test`, bare `tests/` directory → `python3 -m unittest discover`. A failing test blocks the commit; undetectable projects are skipped.
+
+## Off-Host Profile Preparation
+A new host profile can be prepared on an existing machine before the target machine exists, so the profile is ready the moment the new host boots and runs `configs push`.
+
+Flow:
+1. On any existing host: `configs init --host <new-host> --from-host <existing-host>`. This copies only the `[mappings]` section of the source map (entries keep `$HOME` tokens, so they stay portable) plus the mirror content tree. Host-specific sections (e.g., `mkarch.*`, which carry static IPs and network data) are intentionally not copied.
+2. Review `hosts/<new-host>/` and adjust entries as needed.
+3. Commit and push: `configs update` (or plain git).
+4. On the new host: clone this repository to `~/ws/i/configs`, install the wrapper, then run `configs push --host <new-host>` (or rely on hostname auto-detection if the hostname matches the profile name).
+
+Gotchas:
+- Mirror content lives at paths relative to `/` (e.g., `hosts/<host>/home/labin/.bashrc`). Seeding assumes the new host uses the same username; cross-username seeding is out of scope.
+- Seeding is idempotent: existing entries and mirror files are never overwritten; differing entries warn and keep the local value.
+- `mkarch --host <new-host>` labels the built ISO's `/etc/hostname` with the target profile name, so the ISO can be written from any machine.
 
 ## Git & Commit Conventions
 - **Commit Format**: Standardized format is required: `<type> - <scope>: <subject>`
@@ -50,6 +64,6 @@ All environment changes should be orchestrated through the `bin/configs` script 
   - **Custom Rules**: `.clinerules/appearance` defines visual preferences (Accent Color: `#007f7f`).
 
 ## Repository Etiquette
-- Use the provided `bin/` scripts for environment manipulation.
+- Use the `configs` command for environment manipulation.
 - All configuration updates must be committed to this repository.
 - Do not perform destructive git actions (e.g., force push, hard resets).
