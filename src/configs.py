@@ -18,6 +18,16 @@ def get_hostname():
     """Get the current hostname, allowing for testing overrides."""
     return os.environ.get("TEST_HOSTNAME", socket.gethostname())
 
+def host_name_for_map(map_file):
+    """Derive the host profile name from a map file path (hosts/<name>/configs_map.cfg).
+
+    Falls back to the local hostname when the path does not follow that layout.
+    """
+    path = Path(map_file)
+    if path.name == "configs_map.cfg" and path.parent.name and path.parent.parent.name == "hosts":
+        return path.parent.name
+    return get_hostname()
+
 # ── Path Expansion & Symbolic Serialization Helpers ─────────────────────────────
 def expand_paths(raw_dest, raw_src=None):
     """Convert symbolic strings ($HOME) into explicit absolute paths."""
@@ -481,8 +491,8 @@ def handle_init(args):
         sys.exit(1)
 
 def handle_push(args):
-    host_name = get_hostname()
     map_file = resolve_mapping_file(args, "push")
+    host_name = host_name_for_map(map_file)
     
     if not map_file.exists():
         print("❌ Error: Map profile missing. Run 'configs init' first.")
@@ -504,8 +514,8 @@ def handle_push(args):
 
 def handle_pull(args):
     """Pull drift from tracked host files back into the repository mirror."""
-    host_name = get_hostname()
     map_file = resolve_mapping_file(args, "pull")
+    host_name = host_name_for_map(map_file)
     dry_run = getattr(args, "dry_run", False)
 
     if not map_file.exists():
@@ -625,8 +635,8 @@ def handle_pull(args):
 
 def handle_add(args):
     abs_dest = Path(args.target).expanduser().absolute()
-    abs_src = get_repo_src(abs_dest, get_hostname())
     map_file = resolve_mapping_file(args, "add")
+    abs_src = get_repo_src(abs_dest, host_name_for_map(map_file))
     
     if not abs_src:
         print("❌ Error: Cannot add " + str(abs_dest) + ". It's outside the root '/' mirror system.")
@@ -650,6 +660,7 @@ def handle_add(args):
 
 def handle_status(args):
     map_file = resolve_mapping_file(args, "status")
+    host_name = host_name_for_map(map_file)
     
     if not map_file.exists():
         print("❌ Error: Missing configuration target file context layout profiles.")
@@ -667,7 +678,7 @@ def handle_status(args):
         for raw_dest, _ in sorted(config.items("mappings")):
             c_total += 1
             abs_dest, _ = expand_paths(raw_dest)
-            abs_src = get_repo_src(abs_dest, get_hostname())
+            abs_src = get_repo_src(abs_dest, host_name)
             
             status = ""
             if not abs_src or not abs_src.exists():
@@ -730,7 +741,8 @@ def handle_forget(args):
 
 def handle_edit(args):
     abs_dest = Path(args.target).expanduser().absolute()
-    abs_src = get_repo_src(abs_dest, get_hostname())
+    map_file = resolve_mapping_file(args, "edit")
+    abs_src = get_repo_src(abs_dest, host_name_for_map(map_file))
     
     if abs_src and abs_src.exists():
         editor = os.environ.get("EDITOR", "nano")
@@ -743,7 +755,8 @@ def handle_diff(args):
     
     if args.target:
         abs_dest = Path(args.target).expanduser().absolute()
-        abs_src = get_repo_src(abs_dest, get_hostname())
+        map_file = resolve_mapping_file(args, "diff")
+        abs_src = get_repo_src(abs_dest, host_name_for_map(map_file))
         if not abs_src or not abs_src.exists():
             print("❌ Error: " + args.target + " is not managed by the repository.")
             return
@@ -751,6 +764,7 @@ def handle_diff(args):
         subprocess.run(["diff", "-u", str(abs_src), str(abs_dest)], check=False)
     else:
         map_file = resolve_mapping_file(args, "diff")
+        host_name = host_name_for_map(map_file)
         if not map_file.exists():
             print("❌ Error: Map profile missing. Run 'configs init' first.")
             return
@@ -764,7 +778,7 @@ def handle_diff(args):
         print("─" * 80)
         for raw_dest, _ in sorted(config.items("mappings")):
             abs_dest, _ = expand_paths(raw_dest)
-            abs_src = get_repo_src(abs_dest, get_hostname())
+            abs_src = get_repo_src(abs_dest, host_name)
             if abs_src and abs_src.exists() and abs_dest.exists():
                 print("\n--- " + raw_dest + " ---")
                 subprocess.run(["diff", "-u", str(abs_src), str(abs_dest)], check=False)
@@ -811,8 +825,8 @@ def handle_update(args):
     handle_push(args)
 
 def handle_mkarch(args):
-    host_name = get_hostname()
     map_file = resolve_mapping_file(args, "mkarch")
+    host_name = host_name_for_map(map_file)
     
     if not map_file.exists():
         print("❌ Error: Map profile missing. Run 'configs init' first.")
