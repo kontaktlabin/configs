@@ -455,10 +455,73 @@ def update_repository_with_remote():
     
 # ── Subcommand Handlers ────────────────────────────────────────────────────────
 
+def seed_mirror_tree(src_dir: Path, dst_dir: Path) -> int:
+    """Copy content files from a source host mirror dir into the target one.
+
+    Existing files in the target are never overwritten, so seeding is idempotent
+    and safe to re-run. Returns the number of files copied.
+    """
+    count = 0
+    if not src_dir.is_dir():
+        return count
+    for src_file in sorted(src_dir.rglob("*")):
+        if not src_file.is_file():
+            continue
+        rel = src_file.relative_to(src_dir)
+        if rel == Path("configs_map.cfg"):
+            continue  # the mapping database is seeded entry-wise, not by file copy
+        dst_file = dst_dir / rel
+        if dst_file.exists():
+            continue
+        dst_file.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_file, dst_file)
+        count += 1
+    return count
+
+def seed_host_profile(source_host, target_host):
+    """Seed a new host profile from an existing one.
+
+    Copies only the [mappings] section (entries keep $HOME tokens, so they stay
+    portable) plus the mirror content tree. Other sections (e.g., mkarch.*) are
+    intentionally not copied: they carry host-specific network and package data.
+    """
+    src_dir = CONFIGS_DIR / "hosts" / source_host
+    src_map = src_dir / "configs_map.cfg"
+    dst_dir = CONFIGS_DIR / "hosts" / target_host
+    dst_map = dst_dir / "configs_map.cfg"
+
+    if not src_map.is_file():
+        print("❌ Error: Source profile not found: hosts/" + source_host + "/configs_map.cfg")
+        sys.exit(1)
+
+    src_config = load_maps(src_map)
+    dst_config = load_maps(dst_map)
+
+    if src_config.has_section("mappings"):
+        if not dst_config.has_section("mappings"):
+            dst_config.add_section("mappings")
+        copied = 0
+        for key, value in src_config.items("mappings"):
+            if dst_config.has_option("mappings", key):
+                if dst_config.get("mappings", key) != value:
+                    print("⚠️  Warning: Entry differs, keeping local value: " + key)
+                continue
+            dst_config.set("mappings", key, value)
+            copied += 1
+        with open(dst_map, 'w') as f:
+            dst_config.write(f)
+        print("   🌱 Seeded " + str(copied) + " mapping entry(ies) from hosts/" + source_host)
+    else:
+        print("   ℹ️  Source profile has no [mappings] section; nothing to seed.")
+
+    copied_files = seed_mirror_tree(src_dir, dst_dir)
+    print("   📦 Seeded " + str(copied_files) + " mirror file(s) into hosts/" + target_host + "/")
+
 def handle_init(args):
     update_repository_with_remote()
     target_host = args.host or get_hostname()
-    
+    from_host = getattr(args, 'from_host', None)
+
     if args.interactive:
         target_host = prompt_structured_hostname()
 
@@ -468,6 +531,15 @@ def handle_init(args):
     example_source = CONFIGS_DIR / "hosts" / "example-host.org"
     
     print("🚀 Bootstrapping infrastructure profile for system host: [" + target_host + "]")
+    if from_host:
+        if from_host == target_host:
+            print("⚠️  Warning: --from-host equals target host; skipping seeding.")
+            from_host = None
+        else:
+            src_map_check = CONFIGS_DIR / "hosts" / from_host / "configs_map.cfg"
+            if not src_map_check.is_file():
+                print("❌ Error: Source profile not found: hosts/" + from_host + "/configs_map.cfg")
+                sys.exit(1)
 
     try:
         host_dir.mkdir(parents=True, exist_ok=True)
@@ -488,7 +560,10 @@ def handle_init(args):
                     f.write("*" + target_host.upper() + " Configuration Document\n")
         else:
             print("   ⚠️  Skipping playbook creation: hosts/" + target_host + "/readme.org already exists.")
-    
+
+        if from_host:
+            seed_host_profile(from_host, target_host)
+
         print("✅ Host configuration files successfully generated for entry environment: hosts/" + target_host + "/")
     except OSError as e:
         print("❌ Error: Failed to write configuration workspace files securely. Error: " + str(e))
@@ -852,6 +927,7 @@ def main():
     # init
     init_p = subparsers.add_parser("init", help="Bootstrap a new host profile")
     init_p.add_argument("--host", help="Specify hostname")
+    init_p.add_argument("--from-host", dest="from_host", help="Seed new profile's [mappings] and mirror tree from an existing host profile")
     init_p.add_argument("--interactive", "-i", action="store_true", help="Interactive hostname builder")
     init_p.set_defaults(map=None)
 
