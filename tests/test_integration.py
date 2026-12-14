@@ -140,6 +140,64 @@ class TestIntegration(unittest.TestCase):
         
         status_result = self.run_configs(["status"])
         self.assertNotIn("forget_me.txt", status_result.stdout)
-        
+
+    def test_host_flag_routes_mirror_content(self):
+        # A --host profile differs from TEST_HOSTNAME (test-host)
+        self.run_configs(["init", "--host", "profile-a"])
+        test_file = self.test_dir / "host_flag.txt"
+        test_file.write_text("content")
+
+        add_result = self.run_configs(["add", "--host", "profile-a", str(test_file)])
+        self.assertTrue("✅ Success" in add_result.stdout or "💾 Database" in add_result.stdout)
+
+        # Mirror content lands under hosts/profile-a, never under hosts/test-host
+        rel = test_file.relative_to("/")
+        self.assertTrue((self.repo_dir / "hosts/profile-a" / rel).exists())
+        self.assertFalse((self.repo_dir / "hosts/test-host" / rel).exists())
+
+        status_result = self.run_configs(["status", "--host", "profile-a"])
+        self.assertIn("✅ SYNCED", status_result.stdout)
+        self.assertIn("host_flag.txt", status_result.stdout)
+
+    def test_init_from_host_seeds_profile(self):
+        # Fake home so map keys use portable $HOME tokens
+        fake_home = self.test_dir / "fakehome"
+        fake_home.mkdir()
+        self.env["HOME"] = str(fake_home)
+
+        # 1. Build a source profile with one tracked file
+        self.run_configs(["init", "--host", "source-host"])
+        test_file = fake_home / "seeded.txt"
+        test_file.write_text("seed content")
+        self.run_configs(["add", "--host", "source-host", str(test_file)])
+
+        # Add a host-specific section that must NOT be copied
+        src_map = self.repo_dir / "hosts/source-host/configs_map.cfg"
+        with open(src_map, "a") as f:
+            f.write("\n[mkarch.packages]\nextra = vim\n")
+
+        # 2. Seed a brand-new profile from the source
+        seed_result = self.run_configs(["init", "--host", "target-host", "--from-host", "source-host"])
+        self.assertIn("Seeded 1 mapping entry", seed_result.stdout)
+
+        # 3. Mapping entries carry over; host-specific sections do not
+        dst_map = self.repo_dir / "hosts/target-host/configs_map.cfg"
+        self.assertTrue(dst_map.exists())
+        seeded = dst_map.read_text()
+        self.assertIn("$HOME/seeded.txt", seeded)
+        self.assertNotIn("mkarch", seeded)
+
+        # 4. Mirror content is copied with layout preserved
+        mirror_file = self.repo_dir / "hosts/target-host" / test_file.relative_to("/")
+        self.assertEqual(mirror_file.read_text(), "seed content")
+
+        # 5. The seeded profile reports SYNCED like any other profile
+        status_result = self.run_configs(["status", "--host", "target-host"])
+        self.assertIn("✅ SYNCED", status_result.stdout)
+
+        # 6. Re-seeding is idempotent
+        reseed_result = self.run_configs(["init", "--host", "target-host", "--from-host", "source-host"])
+        self.assertIn("Seeded 0 mapping entry", reseed_result.stdout)
+
 if __name__ == '__main__':
     unittest.main()
