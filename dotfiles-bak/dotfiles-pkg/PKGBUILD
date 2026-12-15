@@ -1,0 +1,33 @@
+# Maintainer: Your Name <you@example.com>
+pkgname=dotfiles
+pkgver=1.0
+pkgrel=1
+pkgdesc="Bare-Git dotfiles manager with hooks, backups, and permissions tracking"
+arch=('any')
+url="https://github.com/leabstrait/dotfiles"
+license=('MIT')
+depends=('git' 'bash-completion')
+source=("git+file://${PWD}")
+sha256sums=('SKIP')  # For development; replace with real checksums in production
+
+# Optional backup for system config (if we ever ship /etc defaults)
+backup=('etc/dotfiles/config.conf')
+
+package() {
+    # Install main CLI 
+    install -Dm755 "$srcdir/dotfiles-pkg/dotfiles.sh" "$pkgdir/usr/bin/dotfiles"
+
+    # Install hooks (package-owned, copied during setup)
+    install -Dm755 "$srcdir/dotfiles-pkg/hooks/pre-commit" "$pkgdir/usr/share/dotfiles/hooks/pre-commit"
+    install -Dm755 "$srcdir/dotfiles-pkg/hooks/post-checkout" "$pkgdir/usr/share/dotfiles/hooks/post-checkout"
+    install -Dm755 "$srcdir/dotfiles-pkg/hooks/post-merge" "$pkgdir/usr/share/dotfiles/hooks/post-merge"
+
+    # Install documentation
+    install -Dm644 "$srcdir/dotfiles-pkg/README.md" "$pkgdir/usr/share/doc/dotfiles/README.md"
+
+    # Install shell completions
+    install -Dm644 "$srcdir/dotfiles-pkg/completions/bash/dotfiles" \
+        "$pkgdir/usr/share/bash-completion/completions/dotfiles"
+    install -Dm644 "$srcdir/dotfiles-pkg/completions/zsh/_dotfiles" \
+        "$pkgdir/usr/share/zsh/site-functions/_dotfiles"
+}

@@ -1,0 +1,2 @@
+/home/labin/.config/dotfiles/perms.txt 644 1000 1000
+/home/labin/.local/share/dotfiles/perms.txt 644 1000 1000

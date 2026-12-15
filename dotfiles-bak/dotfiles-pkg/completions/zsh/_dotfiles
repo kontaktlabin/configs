@@ -1,0 +1,19 @@
+# /usr/share/zsh/site-functions/_dotfiles
+#compdef dotfiles
+
+_dotfiles_completion() {
+    local -a flags
+    flags=(--setup --help --version)
+    
+    if [[ ${words[CURRENT]} == --* ]]; then
+        _describe 'flags' flags
+        return
+    fi
+
+    # Delegate to git completion if available
+    if type _git &>/dev/null; then
+        _git
+    fi
+}
+
+_dotfiles_completion

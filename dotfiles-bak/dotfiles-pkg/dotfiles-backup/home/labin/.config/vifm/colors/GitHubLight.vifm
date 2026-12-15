@@ -1,0 +1,164 @@
+" vim: filetype=vifm :
+
+" This is Vifm's color scheme customized to match the "GitHub Light" theme for terminals that support 256 colors.
+" Last updated: 11.08.2024
+
+" You can edit this file by hand.
+" The " character at the beginning of a line comments out the line.
+" Blank lines are ignored.
+
+" The Default color scheme is used for any directory that does not have
+" a specified scheme and for parts of user interface like menus. A
+" color scheme set for a base directory will also
+" be used for the subdirectories.
+
+" The standard ncurses colors are:
+" Default=-1=None, can be used for transparency or default color
+" Black=0
+" Red=1
+" Green=2
+" Yellow=3
+" Blue=4
+" Magenta=5
+" Cyan=6
+" White=7
+
+" Light versions of colors are also available (they set bold
+" attribute in terminals with less than 16 colors):
+" LightBlack
+" LightRed
+" LightGreen
+" LightYellow
+" LightBlue
+" LightMagenta
+" LightCyan
+" LightWhite
+
+" Available attributes (some of them can be combined):
+" bold
+" underline
+" reverse or inverse
+" standout
+" italic (on unsupported systems becomes reverse)
+" combine
+" none
+
+" Vifm supports 256 colors; you can use color numbers 0-255
+" (requires properly set up terminal: set your TERM environment variable
+" (directly or using resources) to some color terminal name (e.g.
+" xterm-256color) from /usr/lib/terminfo/; you can check the current number
+" of colors in your terminal with the tput colors command)
+
+" highlight group cterm=attrs ctermfg=foreground_color ctermbg=background_color
+
+highlight clear
+
+" General window and interface colors
+highlight Win          cterm=none                   ctermfg=default ctermbg=default
+highlight AuxWin       cterm=none                   ctermfg=default ctermbg=default
+highlight OtherWin     cterm=none                   ctermfg=default ctermbg=default
+highlight Border       cterm=none                   ctermfg=default ctermbg=default
+
+" Top line and tab line colors
+highlight TopLine      cterm=bold                   ctermfg=94      ctermbg=default
+highlight TopLineSel   cterm=bold                   ctermfg=94      ctermbg=default
+
+highlight TabLine      cterm=bold                   ctermfg=255     ctermbg=242
+highlight TabLineSel   cterm=bold                   ctermfg=255     ctermbg=30
+
+" Job and status line colors
+highlight JobLine      cterm=bold                   ctermfg=236     ctermbg=default
+highlight StatusLine   cterm=none                   ctermfg=default ctermbg=default
+
+" Line highlighting
+highlight CurrLine     cterm=bold,reverse	    ctermfg=default ctermbg=default
+highlight OtherLine    cterm=none                   ctermfg=default ctermbg=default
+highlight OddLine      cterm=none                   ctermfg=default ctermbg=default
+highlight LineNr       cterm=none                   ctermfg=236     ctermbg=default
+
+" Selected line and comparison colors
+highlight Selected     cterm=bold                   ctermfg=94      ctermbg=default
+highlight CmpMismatch  cterm=bold                   ctermfg=255     ctermbg=default
+highlight CmpUnmatched cterm=bold                   ctermfg=255     ctermbg=default
+highlight CmpBlank     cterm=none                   ctermfg=236     ctermbg=default
+
+" Suggestion and command line colors
+highlight SuggestBox   cterm=none                   ctermfg=33      ctermbg=default
+highlight WildMenu     cterm=bold,reverse 	    ctermfg=33      ctermbg=default
+
+highlight CmdLine      cterm=bold                   ctermfg=33      ctermbg=default
+highlight ErrorMsg     cterm=bold                   ctermfg=160     ctermbg=default
+
+" File and directory colors
+highlight Directory    cterm=none                   ctermfg=33      ctermbg=default
+highlight Executable   cterm=none                   ctermfg=29      ctermbg=default
+highlight Socket       cterm=none,reverse           ctermfg=94      ctermbg=default
+highlight Device       cterm=none,reverse           ctermfg=160     ctermbg=default
+highlight Fifo         cterm=none,reverse           ctermfg=29      ctermbg=default
+highlight Link         cterm=none                   ctermfg=29      ctermbg=default
+highlight BrokenLink   cterm=none                   ctermfg=160     ctermbg=default
+highlight HardLink     cterm=none                   ctermfg=94      ctermbg=default
+
+" Colors for statusline
+highlight User1        cterm=none                   ctermfg=255     ctermbg=94
+highlight User2        cterm=bold                   ctermfg=default ctermbg=default
+highlight User3        cterm=bold                   ctermfg=29      ctermbg=default
+highlight User4        cterm=bold                   ctermfg=255     ctermbg=33
+highlight User5        cterm=bold                   ctermfg=160     ctermbg=default
+highlight User6        cterm=bold                   ctermfg=255     ctermbg=29
+
+" File type-specific colors
+
+" Build system files
+highlight {Makefile,Makefile.am,Makefile.in,Makefile.win,*.mak,*.mk,*.m4,*.ac,
+          \configure,CMakeLists.txt,*.cmake,*.pro,*.pri,*.sln,meson.build,
+          \meson_options.txt}
+        \ cterm=none ctermfg=29 ctermbg=default
+" Archives
+highlight {*.7z,*.ace,*.arj,*.bz2,*.cpio,*.deb,*.dz,*.gz,*.jar,*.lzh,*.lzma,
+          \*.rar,*.rpm,*.rz,*.tar,*.taz,*.tb2,*.tbz,*.tbz2,*.tgz,*.tlz,*.trz,
+          \*.txz,*.tz,*.tz2,*.xz,*.z,*.zip,*.zoo,*.apk,*.gzip,*.lz}
+        \ cterm=none ctermfg=94 ctermbg=default
+" Configuration and other readable textual formats
+highlight {*.css,*.less,*.scss,*.markdown,*.md,*.mkd,*.org,*.pandoc,*.pdc,*.tex,
+          \*.txt,*.xml,*.log,*.rss,*.xul,*.json,*.yaml,*.yml,*.csv,*.plist,
+          \*.ini,*.cfg,*.rc,*.conf,*.spec,*.qrc,*.description,*.list,*.log.old,
+          \*.log.1,*.log.2,*.log.3,*.log.4,*.log.5,*.log.6,*.log.7,*.log.8,
+          \syslog,syslog.1}
+        \ cterm=none ctermfg=173 ctermbg=default
+" Still text files, but keeping this unoptimizable glob separately
+highlight {*[^0-9].[1-9]}
+        \ cterm=none ctermfg=236 ctermbg=default
+" Documents and text-based formats that need special handling
+highlight {*.doc,*.docx,*.xls,*.xlsm,*.xlsx,*.mobi,*.rtf,*.ppt,*.pptx,*.pdf,
+          \*.epub,*.fb2,*.djvu,*.djv,*.htm,*.html,*.shtml,*.xhtml,*.desktop,
+          \*.odg,*.odt,*.ods}
+        \ cterm=none ctermfg=99 ctermbg=default
+" Audio
+highlight {*.aac,*.ac3,*.anx,*.ape,*.asf,*.au,*.axa,*.cue,*.flac,*.m2a,*.m4a,
+          \*.mid,*.midi,*.mka,*.mp3,*.mpc,*.mpga,*.oga,*.ogg,*.ogx,*.ra,*.ram,
+          \*.spx,*.wav,*.wma}
+        \ cterm=none ctermfg=99 ctermbg=default
+" Multimedia
+highlight {*.avi,*.axv,*.divx,*.flv,*.m2v,*.m4v,*.mp4,*.m4p,*.mp4v,*.mpeg,*.mpg,
+          \*.mkv,*.mov,*.nuv,*.ogv,*.qt,*.rm,*.ts,*.vob,*.webm,*.wmv,*.xvid,
+          \*.unknown_video}
+        \ cterm=none ctermfg=29 ctermbg=default
+" Images
+highlight {*.bmp,*.gif,*.jpeg,*.jpg,*.ico,*.png,*.ppm,*.svg,*.svgz,*.tga,*.tif,
+          \*.tiff,*.xbm,*.xcf,*.xpm,*.xspf,*.xwd,*.ai,*.pbm,*.pgm,*.webp}
+        \ cterm=none ctermfg=99 ctermbg=default
+" Executables
+highlight {*.sh,*.bash,*.zsh,*.bat,*.btm,*.cmd,*.com,*.dll,*.exe,*.run,*.msu,
+          \*.msi,*.fish,*.AppImage}
+        \ cterm=none ctermfg=29 ctermbg=default
+" Source code
+highlight {*.patch,*.diff,*.py,*.cpp,*.hpp,*.c,*.h,*.cpp,*.hpp,*.cc,*.hh,*.ld,
+          \*.hs,*.php,*.lua,*.vim,*.vifm,*.asm,*.s,*.java,*.cxx,*.c++,*.go,
+          \*.pl,*.pm,*.t,*.cs,*.asp,*.dart,*.js,*.rb,*.scala,*.ts,*.coffee,
+          \*.ml,*.mli,*.rs,*.sql,*.qml,vifmrc,vimrc,.vimrc,*.flex,*.ypp,*.S}
+        \ cterm=none ctermfg=29 ctermbg=default
+" Software documentation
+highlight {COPYRIGHT,COPYING*,BUGS,ChangeLog*,FAQ,INSTALL*,LICENCE,LICENSE,NEWS,
+          \README,README.*,AUTHORS,TODO,THANKS}
+        \ cterm=none ctermfg=33 ctermbg=default

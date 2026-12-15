@@ -1,0 +1,9 @@
+font-family = FiraMono Nerd Font Mono
+window-padding-x = 2
+window-padding-y = 2
+
+resize-overlay-duration = 4s 200ms
+theme = light:GitHub Light Default,dark:GitHub Dark Default
+window-decoration=none
+background-opacity = 0.80
+background-blur = 10

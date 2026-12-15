@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Backup and restore a predefined subset of GNOME dconf settings
+# Backup file: ~/.config/dconf/backup.conf
+
+BACKUP_FILE="$HOME/.config/dconf/backup.conf"
+
+# Allowed paths and keys (exactly from your list)
+declare -A ALLOWED
+ALLOWED["org/gnome/Totem"]="active-plugins subtitle-encoding"
+ALLOWED["org/gnome/calendar"]="active-view"
+ALLOWED["org/gnome/desktop/background"]="color-shading-type picture-options picture-uri picture-uri-dark primary-color secondary-color"
+ALLOWED["org/gnome/desktop/calendar"]="show-weekdate"
+ALLOWED["org/gnome/desktop/datetime"]="automatic-timezone"
+ALLOWED["org/gnome/desktop/input-sources"]="mru-sources show-all-sources sources xkb-options"
+ALLOWED["org/gnome/desktop/interface"]="clock-show-seconds clock-show-weekday color-scheme document-font-name font-name monospace-font-name show-battery-percentage toolkit-accessibility"
+ALLOWED["org/gnome/desktop/peripherals/touchpad"]="natural-scroll two-finger-scrolling-enabled"
+ALLOWED["org/gnome/desktop/screensaver"]="color-shading-type picture-options picture-uri primary-color secondary-color"
+ALLOWED["org/gnome/desktop/wm/keybindings"]="activate-window-menu begin-move begin-resize close cycle-group cycle-group-backward cycle-windows cycle-windows-backward maximize-horizontally maximize-vertically minimize move-to-monitor-down move-to-monitor-left move-to-monitor-right move-to-monitor-up move-to-workspace-1 move-to-workspace-last move-to-workspace-left move-to-workspace-right panel-run-dialog raise-or-lower show-desktop switch-to-workspace-1 switch-to-workspace-last switch-to-workspace-left switch-to-workspace-right toggle-above toggle-fullscreen toggle-maximized toggle-on-all-workspaces unmaximize"
+ALLOWED["org/gnome/desktop/wm/preferences"]="resize-with-right-button titlebar-font titlebar-uses-system-font"
+ALLOWED["org/gnome/gnome-system-monitor"]="current-tab maximized show-dependencies show-whose-processes window-height window-width"
+ALLOWED["org/gnome/gnome-system-monitor/proctree"]="col-26-visible col-26-width"
+ALLOWED["org/gnome/mutter"]="dynamic-workspaces workspaces-only-on-primary"
+ALLOWED["org/gnome/mutter/wayland/keybindings"]="restore-shortcuts"
+ALLOWED["org/gnome/nautilus/icon-view"]="default-zoom-level"
+ALLOWED["org/gnome/nautilus/list-view"]="default-column-order default-visible-columns"
+ALLOWED["org/gnome/nautilus/preferences"]="default-folder-viewer migrated-gtk-settings search-filter-time-type"
+ALLOWED["org/gnome/settings-daemon/plugins/color"]="night-light-enabled night-light-schedule-automatic"
+ALLOWED["org/gnome/settings-daemon/plugins/media-keys"]="control-center custom-keybindings email home logout www"
+ALLOWED["org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0"]="binding command name"
+ALLOWED["org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1"]="binding command name"
+ALLOWED["org/gnome/settings-daemon/plugins/power"]="idle-dim sleep-inactive-ac-type"
+ALLOWED["org/gnome/shell/app-switcher"]="current-workspace-only"
+ALLOWED["org/gnome/shell/keybindings"]="focus-active-notification screenshot screenshot-window show-screen-recording-ui show-screenshot-ui toggle-message-tray toggle-overview"
+ALLOWED["org/gnome/shell/weather"]="automatic-location locations"
+ALLOWED["org/gnome/shell/world-clocks"]="locations"
+ALLOWED["org/gnome/system/location"]="enabled"
+ALLOWED["org/gtk/gtk4/settings/file-chooser"]="show-hidden sort-directories-first"
+ALLOWED["org/gtk/settings/file-chooser"]="date-format location-mode show-hidden show-size-column show-type-column sort-column sort-directories-first sort-order type-format"
+
+backup() {
+    > "$BACKUP_FILE"
+    current_path=""
+
+    # Read dconf dump line by line, maintaining order
+    while IFS= read -r line; do
+        # Section header like [org/gnome/calendar]
+        if [[ "$line" =~ ^\[(.*)\]$ ]]; then
+            current_path="${BASH_REMATCH[1]}"
+            if [[ -n "${ALLOWED[$current_path]}" ]]; then
+                echo "[$current_path]" >> "$BACKUP_FILE"
+            else
+                current_path=""  # not allowed
+            fi
+
+        # Key=value line
+        elif [[ "$line" =~ ^([^=]+)=(.*)$ ]]; then
+            key="${BASH_REMATCH[1]}"
+            value="${BASH_REMATCH[2]}"
+
+            if [[ -n "$current_path" ]]; then
+                for allowed_key in ${ALLOWED[$current_path]}; do
+                    if [[ "$key" == "$allowed_key" ]]; then
+                        echo "$key=$value" >> "$BACKUP_FILE"
+                    fi
+                done
+            fi
+
+        # Blank line (section separator)
+        elif [[ -z "$line" ]]; then
+            # Empty line, just preserve it if in allowed section
+            if [[ -n "$current_path" ]]; then
+                echo "" >> "$BACKUP_FILE"
+            fi
+        fi
+    done < <(dconf dump /)
+
+    echo "✅ Backup saved to $BACKUP_FILE"
+}
+
+
+restore() {
+    if [[ ! -f "$BACKUP_FILE" ]]; then
+        echo "❌ Backup file not found: $BACKUP_FILE" >&2
+        exit 1
+    fi
+    dconf load / < "$BACKUP_FILE"
+    echo "✅ Restore completed from $BACKUP_FILE"
+}
+
+case "$1" in
+    backup)  backup ;;
+    restore) restore ;;
+    *) echo "Usage: $0 {backup|restore}" ; exit 1 ;;
+esac

@@ -1,0 +1,17 @@
+[font]
+size = 9.5
+normal = {family = "NotoSansM Nerd Font", style = "Regular"}
+
+[window]
+decorations = "none"
+dimensions = { columns = 150, lines = 30 }
+blur = true
+opacity = 1
+padding = { x = 5, y = 5 }
+dynamic_padding = true
+
+[general]
+import = [
+    "~/.config/alacritty/themes/github_dark.toml"
+]
+

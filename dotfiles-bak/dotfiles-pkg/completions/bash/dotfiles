@@ -1,0 +1,24 @@
+# /usr/share/bash-completion/completions/dotfiles
+_dotfiles_completion() {
+    local cur prev opts
+    COMPREPLY=()
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+    
+    # Our own flags
+    opts="--setup --help --version"
+    
+    # Complete our flags
+    if [[ "$cur" == --* ]]; then
+        COMPREPLY=( $(compgen -W "$opts" -- "$cur") )
+        return 0
+    fi
+    
+    # Delegate all other completions to git
+    if type _git &>/dev/null; then
+        COMP_WORDS[0]=git
+        _git
+    fi
+}
+
+complete -F _dotfiles_completion dotfiles

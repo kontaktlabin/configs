@@ -1,0 +1,24 @@
+*plug.txt*  A minimal Vim plugin manager
+
+Plug is a minimal plugin manager using Vim's native |packages|.
+
+COMMANDS
+  :PlugInstall   Install all registered plugins
+  :PlugUpdate    Update installed plugins
+  :PlugRemove    Remove a plugin by name
+
+FUNCTIONS
+  plug#add({repo}, {opts})
+
+OPTIONS
+  lazy     Load plugin from opt/
+  on_cmd   Load when command is executed
+  on_ft    Load when filetype is detected
+
+EXAMPLE
+  call plug#add(
+        \ 'https://github.com/preservim/nerdtree.git',
+        \ { 'lazy': 1, 'on_cmd': ['NERDTreeToggle'] }
+        \ )
+
+vim:ft=help

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+# Icons
+CPU_ICON="⚙"
+MEM_ICON="⌨"
+DISK_ICON="⛁"
+IP_ICON="🖧"
+USERS_ICON="ጰ"
+UPTIME_ICON="⏲"
+
+# System information
+CPU=$(top -bn1 | grep "Cpu(s)" | sed "s/.*, *\([0-9.]*\)%* id.*/\1/" | awk '{printf("%2.0f%%", 100 - $1)}')
+MEMORY=$(free | awk '/^Mem:/ {printf("%2.0f%%", $3/$2 * 100)}')
+SWAP=$(free | awk '/^Swap:/ {if ($2 == 0) {printf "N/A"} else {printf("%2.0f%%", $3/$2 * 100)}}')
+DISK=$(df -h --output=pcent / | tail -1 | tr -d ' %')
+DISK=$(printf "%2.0f%%" $DISK)
+IP=$(ip -4 addr show | grep 'inet' | tail -n 1 | awk '{print $2}' | cut -d'/' -f1)
+USERS=$(who | wc -l)
+UPTIME=$(uptime -p | sed -e 's/up //' -e 's/, //g' -e 's/ minutes/m/g' -e 's/ minute/m/g' -e 's/ hours/h/g' -e 's/ hour/h/g' -e 's/ days/d:/g' -e 's/ day/d:/g')
+
+# Output the information in one line separated by │
+echo "$CPU_ICON $CPU│$MEM_ICON $MEMORY($SWAP)│$DISK_ICON $DISK│$IP_ICON  $IP│$USERS_ICON $USERS│$UPTIME_ICON $UPTIME"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Set Battery Charge Thresholds
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/set-battery-charging-thresholds
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

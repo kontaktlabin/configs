@@ -1,0 +1,48 @@
+#!/bin/bash
+
+# Function to manage Vim plugins (no submodules, just cloning and updating)
+add_or_update_plugins_for_vim() {
+    local vim_pack_dir="$HOME/.vim/pack/plugins/start"  # Default Vim pack directory
+    local plugins=(
+        "https://github.com/yegappan/lsp.git"
+        "https://github.com/junegunn/fzf.vim.git"
+        "https://github.com/tpope/vim-fugitive.git"
+    )  # Predefined list of plugins (Git URLs)
+
+    # If no arguments are passed, show a message and exit
+    if [[ ${#1} -eq 0 ]]; then
+        echo "No plugins specified. Using the predefined list."
+    else
+        # Otherwise, use the provided plugin URLs as input
+        plugins=("$@")
+    fi
+
+    # Ensure the Vim pack directory exists
+    if [[ ! -d "$vim_pack_dir" ]]; then
+        echo "Vim pack directory does not exist. Creating it..."
+        mkdir -p "$vim_pack_dir"
+    fi
+
+    # Iterate over each plugin and clone or update it
+    for plugin_url in "${plugins[@]}"; do
+        local plugin_name
+        plugin_name=$(basename "$plugin_url" .git)  # Extract plugin name from URL
+
+        local plugin_dir="$vim_pack_dir/$plugin_name"
+
+        # Check if the plugin directory exists
+        if [[ -d "$plugin_dir" ]]; then
+            echo "Updating existing plugin: $plugin_dir"
+            git -C "$plugin_dir" pull  # Pull latest changes
+        else
+            echo "Cloning new plugin: $plugin_name"
+            git clone "$plugin_url" "$plugin_dir"  # Clone new plugin
+        fi
+    done
+
+    echo "Vim plugins setup complete!"
+}
+
+# Run the function with the passed plugin URLs or the predefined list
+add_or_update_plugins_for_vim "$@"
+
