@@ -7,7 +7,7 @@ This repository is a centralized management system for personal configuration fi
 All environment changes should be orchestrated through the `configs` command to ensure proper tracking and idempotency. Every subcommand accepts `--map FILE` (explicit map path) or `--host NAME` (profile under `hosts/<NAME>/configs_map.cfg`); with neither, the local hostname selects the profile.
 
 ### Common Commands
-- `./configure`: Bootstraps a host. Idempotent. Installs repo-local lint deps (npm), the `configs` wrapper, runs `configs push`, runs `ws-setup` (creates `~/ws/{e,i}`), and sets global `core.hooksPath` if unset.
+- `./setup`: Interactive bootstrap of a host. Idempotent. Asks for the workspace root (default `~/ws`) and creates `{root}/e`, `{root}/i`; installs repo-local lint deps (npm), regenerates the `configs` wrapper (honors `TEST_CONFIGS_DIR`), runs `configs push`, and sets global `core.hooksPath` if unset. The repo itself can live anywhere; `src/configs.py` finds it via `TEST_CONFIGS_DIR` (default `~/ws/i/configs`).
 - `configs init [--host NAME] [--from-host EXISTING] [-i]`: Bootstraps a new host profile by creating `hosts/<host>/configs_map.cfg` and `readme.org`. With `--from-host`, seeds the new profile from an existing one (see Off-Host Profile Preparation).
 - `configs push [--map FILE]`: Copies all assets from the repository to the host and applies map mode/ownership.
 - `configs status [--map FILE]`: Displays the status (SYNCED, OUT OF SYNC, MISSING, etc.) of all tracked files.
