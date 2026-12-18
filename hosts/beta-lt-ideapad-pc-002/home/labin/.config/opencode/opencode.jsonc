@@ -223,7 +223,8 @@
         "ollama-office": {
             "package": "@ai-sdk/openai-compatible",
             "settings": {
-                "baseURL": "http://192.168.100.120:11434/v1"
+                "baseURL": "http://192.168.100.120:11434/v1",
+		//"apiKey" : "abigbadllm"
             },
             "models": {
                 "gemma4:e4b-it-qat": {
@@ -244,6 +245,20 @@
                 "gemma4:e2b-it-qat": {
                     "limit": {
                         "context": 65536
+                    }
+                }
+            }
+        },
+        "llama-cpp-office": {
+            "package": "@ai-sdk/openai-compatible",
+            "settings": {
+                "baseURL": "http://192.168.100.120:9931",
+                "apiKey": "abigbadllm"
+            },
+            "models": {
+                "qwen4:35BA3BQ4KM": {
+                    "limit": {
+                        "context": 32768
                     }
                 }
             }
