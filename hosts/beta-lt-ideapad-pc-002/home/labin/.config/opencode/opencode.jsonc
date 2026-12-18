@@ -258,7 +258,7 @@
             "models": {
                 "qwen4:35BA3BQ4KM": {
                     "limit": {
-                        "context": 32768
+                        "context": 65536
                     }
                 }
             }
