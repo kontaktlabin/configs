@@ -1,0 +1,15 @@
+[ExtractDialog]
+3 screens: Height=667
+3 screens: Width=1474
+DirHistory[$e]=$HOME/ws/e/beta/conf/r9/dev/node_modules
+
+[Extraction]
+closeAfterExtraction=true
+openDestinationFolderAfterExtraction=true
+
+[General]
+LockSidebar=true
+ShowSidebar=true
+
+[MainWindow]
+StatusBar=Disabled

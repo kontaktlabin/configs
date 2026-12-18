@@ -1,0 +1,9 @@
+[Global]
+LookAndFeelSet=org.kde.breezedark.desktop
+RefreshedConfig=6.5.3
+
+[Style]
+MenuItemDrawStrongFocus=false
+
+[Windeco]
+ButtonIconStyle=StyleSuessigKite

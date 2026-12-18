@@ -1,0 +1,9 @@
+[Common]
+OutlineCloseButton=true
+OutlineEnabled=false
+ShadowSize=ShadowSmall
+
+[Windeco]
+ButtonSize=ButtonSmall
+DrawBackgroundGradient=true
+TitleAlignment=AlignLeft

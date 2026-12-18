@@ -1,0 +1,8 @@
+[Bell]
+SystemBell=false
+VisibleBell=true
+VisibleBellColor=0,26,26,61
+VisibleBellPause=100
+
+[ScreenReader]
+SystemdManaged=true
