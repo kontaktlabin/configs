@@ -1,0 +1,68 @@
+#!/bin/sh
+# configure - bootstrap this repository on a host.
+#
+# Idempotent: safe to run repeatedly. Steps:
+#   1. Check python3 and npm are available.
+#   2. Install repo-local lint dependencies (pre-commit hook lints .ts/.js).
+#   3. Install the `configs` wrapper into ~/.local/bin if missing.
+#   4. Deploy tracked dotfiles to this host (configs push).
+#   5. Run ws-setup to create the ~/ws/{e,i} workspace directories.
+#   6. Point global git at the repo hooks if not already set.
+#
+# Usage:
+#   ./configure
+
+set -eu
+
+REPO_DIR=$(cd "$(dirname "$0")" && pwd)
+CANONICAL="$HOME/ws/i/configs"
+WRAP="$HOME/.local/bin/configs"
+HOOKS="$HOME/.config/git/githooks"
+
+# src/configs.py defaults CONFIGS_DIR to ~/ws/i/configs; warn if elsewhere.
+if [ "$REPO_DIR" != "$CANONICAL" ]; then
+    echo "WARN: repo is at $REPO_DIR, expected $CANONICAL."
+    echo "      Move or clone the repo there, or export TEST_CONFIGS_DIR=$REPO_DIR."
+fi
+
+command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 not found."; exit 1; }
+
+if command -v npm >/dev/null 2>&1; then
+    echo "==> Installing lint dependencies..."
+    (cd "$REPO_DIR" && npm install --no-audit --no-fund)
+else
+    echo "WARN: npm not found; skipping. Commits with .ts/.js files will fail lint."
+fi
+
+if [ -x "$WRAP" ]; then
+    echo "==> Wrapper present: $WRAP"
+else
+    echo "==> Installing wrapper: $WRAP"
+    mkdir -p "$(dirname "$WRAP")"
+    cat > "$WRAP" <<EOF
+#!/bin/bash
+# Wrapper for the configs tool
+exec python3 $CANONICAL/src/configs.py "\$@"
+EOF
+    chmod +x "$WRAP"
+fi
+
+echo "==> Deploying dotfiles (configs push)..."
+TEST_CONFIGS_DIR="$REPO_DIR" python3 "$REPO_DIR/src/configs.py" push
+
+# ws-setup is deployed by push; run it so ~/ws/{e,i} exist on fresh hosts.
+if [ -x "$HOME/.local/bin/ws-setup" ]; then
+    echo "==> Running ws-setup..."
+    "$HOME/.local/bin/ws-setup"
+else
+    echo "WARN: ~/.local/bin/ws-setup not found; skipping."
+fi
+
+if git config --global --get core.hooksPath >/dev/null 2>&1; then
+    echo "==> core.hooksPath already set: $(git config --global --get core.hooksPath)"
+else
+    git config --global core.hooksPath "$HOOKS"
+    echo "==> core.hooksPath -> $HOOKS"
+fi
+
+echo "==> Done."
