@@ -1,0 +1,25 @@
+[Added Associations]
+application/json=emacs.desktop;
+application/x-docbook+xml=emacs.desktop;
+application/x-yaml=emacs.desktop;
+text/csv=libreoffice-calc.desktop;
+text/markdown=emacs.desktop;
+text/plain=emacs.desktop;code.desktop;
+text/x-cmake=emacs.desktop;
+x-scheme-handler/http=firefox.desktop;
+x-scheme-handler/https=firefox.desktop;
+
+[Default Applications]
+application/json=emacs.desktop;
+application/x-docbook+xml=emacs.desktop;
+application/x-yaml=emacs.desktop;
+text/csv=libreoffice-calc.desktop;
+text/markdown=emacs.desktop;
+text/plain=emacs.desktop;
+text/x-cmake=emacs.desktop;
+x-scheme-handler/element=io.element.Element.desktop
+x-scheme-handler/http=firefox.desktop;
+x-scheme-handler/https=firefox.desktop;
+x-scheme-handler/io.element.desktop=io.element.Element.desktop
+x-scheme-handler/rpi-imager=com.raspberrypi.rpi-imager-uri-handler.desktop
+x-scheme-handler/opencode=ai.opencode.desktop.desktop

@@ -1,0 +1,5 @@
+[Libinput][1739][52781][SYNA2BA6:00 06CB:CE2D Touchpad]
+ClickMethod=2
+Enabled=true
+NaturalScroll=true
+TapToClick=true

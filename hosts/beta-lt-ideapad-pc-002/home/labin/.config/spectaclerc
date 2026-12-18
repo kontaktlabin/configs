@@ -1,0 +1,25 @@
+[Annotations]
+annotationToolType=9
+rectangleFillColor=255,0,0,0
+rectangleStrokeColor=255,0,0
+textFont=Inter,22,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+textFontColor=255,0,0
+
+[GuiConfig]
+includePointer=true
+quitAfterSaveCopyExport=true
+
+[ImageSave]
+lastImageSaveAsLocation=
+lastImageSaveLocation=file:///home/labin/Pictures/Screenshots/Screenshot_20261104_154135.png
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+translatedScreencastsFolder=Screencasts
+
+[ViewerWindow]
+1920x1080 screen: Height=570
+1920x1080 screen: Width=847
+2 screens: Height=548
+2 screens: Width=847
+2 screens: Window-Maximized=true
