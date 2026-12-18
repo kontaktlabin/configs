@@ -1,0 +1,13 @@
+{
+  "name": "configs",
+  "private": true,
+  "type": "module",
+  "description": "Dotfiles repository - repo-local lint dependencies only",
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@typescript-eslint/parser": "^8.0.0",
+    "typescript": "^5.0.0"
+  }
+}
