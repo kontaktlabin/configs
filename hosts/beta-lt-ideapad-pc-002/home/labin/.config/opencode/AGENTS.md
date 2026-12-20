@@ -21,7 +21,7 @@ Build Philosophy:
 This file (the soul) is the only component loaded in every session. All other components hang off it. Keep this section current: whenever a skill, plugin, agent, or command is added or removed, update the inventory and the relationship notes below.
 
 ### Inventory
-- Skills (`~/.config/opencode/skills/`): arch-iso, asking-right-questions, chrome-devtools-protocol, documentation-sync, dotfiles, environment-check, git-commit-conventions, hunk-staging, lint-and-test, opencode-plugin-v2, simple-technical-english, stack-orchestrator
+- Skills (`~/.config/opencode/skills/`): arch-iso, asking-right-questions, chrome-devtools-protocol, configs-manager, documentation-sync, environment-check, git-commit-conventions, hunk-staging, lint-and-test, opencode-plugin-v2, simple-technical-english, stack-orchestrator
 - Agents (`~/.config/opencode/agents/`): code-quality, system-architect, web-dev
 - Commands (`~/.config/opencode/commands/`): learn
 - Plugins (`~/.config/opencode/plugins/`): auto-learn
@@ -32,7 +32,7 @@ This file (the soul) is the only component loaded in every session. All other co
 
 **The learning loop**: activity happens in a session → `auto-learn` plugin counts tool calls and file edits → on session idle past threshold it triggers the `/learn` command → `/learn` distills lessons into this file (universal rules), project `AGENTS.md` (repo rules), or a new/updated `SKILL.md` (playbooks). The soul is the final store of universal knowledge; skills grow from it when a topic gets big enough.
 
-**Skills relate to each other**: skills cross-reference where they overlap. For example, `system-architect` recommends `environment-check`, `stack-orchestrator`, and `dotfiles`; `lint-and-test` and `git-commit-conventions` feed the commit workflow; `opencode-plugin-v2` and `asking-right-questions` govern how the soul's own tooling and questions behave.
+**Skills relate to each other**: skills cross-reference where they overlap. For example, `system-architect` recommends `environment-check`, `stack-orchestrator`, and `configs-manager`; `lint-and-test` and `git-commit-conventions` feed the commit workflow; `opencode-plugin-v2` and `asking-right-questions` govern how the soul's own tooling and questions behave.
 
 **Agents are delegated brains**: `code-quality`, `system-architect`, and `web-dev` run as subagents with fresh context. The soul decides when to delegate to them. Each agent follows project-local rules over its own defaults.
 
