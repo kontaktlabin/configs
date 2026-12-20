@@ -21,7 +21,7 @@ Build Philosophy:
 This file (the soul) is the only component loaded in every session. All other components hang off it. Keep this section current: whenever a skill, plugin, agent, or command is added or removed, update the inventory and the relationship notes below.
 
 ### Inventory
-- Skills (`~/.config/opencode/skills/`): arch-iso, asking-right-questions, chrome-devtools-protocol, configs-manager, documentation-sync, environment-check, git-commit-conventions, hunk-staging, lint-and-test, opencode-plugin-v2, simple-technical-english, stack-orchestrator
+- Skills (`~/.config/opencode/skills/`): arch-iso, asking-right-questions, chrome-devtools-protocol, configs-manager, documentation-sync, environment-check, feedback-loop-refiner, git-commit-conventions, hunk-staging, lint-and-test, opencode-plugin-v2, simple-technical-english, stack-orchestrator
 - Agents (`~/.config/opencode/agents/`): code-quality, system-architect, web-dev
 - Commands (`~/.config/opencode/commands/`): learn
 - Plugins (`~/.config/opencode/plugins/`): auto-learn
