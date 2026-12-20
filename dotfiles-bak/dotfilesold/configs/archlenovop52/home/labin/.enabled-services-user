@@ -1,4 +1,0 @@
-pipewire-pulse.service
-wireplumber.service
-xdg-user-dirs-update.service
-update-user-config.timer

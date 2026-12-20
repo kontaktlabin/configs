@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# set the battery charging thresholds to extend battery lifespan
-echo ${2:-40} > /sys/class/power_supply/BAT${1:-0}/charge_control_start_threshold
-echo ${3:-80} > /sys/class/power_supply/BAT${1:-0}/charge_control_end_threshold

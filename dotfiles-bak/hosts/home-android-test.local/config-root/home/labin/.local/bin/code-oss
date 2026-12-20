@@ -1,4 +1,0 @@
-#!/bin/ash
-
-exec /usr/bin/code-oss --gtk-version=3 "$@"
-
