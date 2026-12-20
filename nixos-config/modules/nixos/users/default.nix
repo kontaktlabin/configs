@@ -1,5 +1,0 @@
-{
-  imports = [
-    ./normal-users
-  ];
-}
