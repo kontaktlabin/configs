@@ -4,7 +4,8 @@
 ## Instructions
 
 - Ensure ssh authentication is set up.
-- Download `configs` script from `scripts` directory and run it.
+- Clone this repository to `~/ws/i/configs`.
+- Run `./setup` to bootstrap the host. It is idempotent and regenerates the `configs` wrapper.
 
 
 ## Mapping Database Format

@@ -21,8 +21,8 @@ All environment changes should be orchestrated through the `configs` command to 
 - `configs mkarch [usb_device] [--map FILE]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
 
 ## Environment Management & Gotchas
-- **Hardcoded Workspace**: `src/configs.py` expects the repository to be at `~/ws/i/configs`.
-- **Symlink-First Workflow**: Do NOT edit files directly in `$HOME`. Edit the version in this repository, then use `configs link` to update the host.
+- **Repository Location**: `src/configs.py` finds the repository via `TEST_CONFIGS_DIR` (default `~/ws/i/configs`); the repo itself can live anywhere.
+- **Repository-First Workflow**: Do NOT edit files directly in `$HOME`. Edit the version in this repository, then run `configs push` to update the host.
 - **Conflict Resolution**: When linking a file that already exists at the destination and is NOT a symlink, `configs link` will:
   1. Create a `.backup` of the local file.
   2. If contents differ, attempt an interactive `sdiff` merge.
@@ -60,9 +60,8 @@ Gotchas:
   - `~/ws/i`: Internal/Personal projects.
   - `~/ws/i/configs`: This repository.
 - **AI/Tooling Setup**:
-  - **VSCode**: Uses a customized layout (sidebar on the right, no tabs).
-  - **Aider AI**: A custom terminal profile is available in VSCode, configured to use `ollama` (`OLLAMA_API_BASE=http://localhost:11434`) with the `aider-coder` model.
-  - **Custom Rules**: `.clinerules/appearance` defines visual preferences (Accent Color: `#007f7f`).
+  - **VSCode**: Uses a customized layout (sidebar on the right, no tabs). Its settings are no longer tracked by this repository.
+  - **OpenCode**: Primary AI tooling. Global config lives in `~/.config/opencode/` (soul AGENTS.md, skills, agents, commands, plugins) and is mirrored under `hosts/<host>/home/labin/.config/opencode/`, tracked by this repository.
 
 ## Repository Etiquette
 - Use the `configs` command for environment manipulation.
