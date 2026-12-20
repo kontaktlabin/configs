@@ -260,6 +260,11 @@
                     "limit": {
                         "context": 65536
                     }
+                },
+                "muse-glimmer-1.5:30BQ4KM": {
+                    "limit": {
+                        "context": 65536
+                    }
                 }
             }
         },
