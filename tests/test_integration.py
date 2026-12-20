@@ -30,7 +30,7 @@ class TestIntegration(unittest.TestCase):
         
         # Setup environment variables
         self.env = os.environ.copy()
-        self.env["TEST_CONFIGS_DIR"] = str(self.repo_dir)
+        self.env["CONFIGS_DIR"] = str(self.repo_dir)
         self.env["TEST_HOSTNAME"] = "test-host"
         
         # The current working directory for the subprocess should be the test_dir

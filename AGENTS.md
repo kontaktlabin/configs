@@ -7,7 +7,7 @@ This repository is a centralized management system for personal configuration fi
 All environment changes should be orchestrated through the `configs` command to ensure proper tracking and idempotency. Every subcommand accepts `--map FILE` (explicit map path) or `--host NAME` (profile under `hosts/<NAME>/configs_map.cfg`); with neither, the local hostname selects the profile.
 
 ### Common Commands
-- `./setup`: Interactive bootstrap of a host. Idempotent. Asks for the workspace root (default `~/ws`) and creates `{root}/e`, `{root}/i`; installs repo-local lint deps (npm), regenerates the `configs` wrapper (honors `TEST_CONFIGS_DIR`), runs `configs push`, and sets global `core.hooksPath` if unset. The repo itself can live anywhere; `src/configs.py` finds it via `TEST_CONFIGS_DIR` (default `~/ws/i/configs`).
+- `./setup`: Interactive bootstrap of a host. Idempotent. Asks for the workspace root (default `~/ws`) and creates `{root}/e`, `{root}/i`; installs repo-local lint deps (npm), regenerates the `configs` wrapper (honors `CONFIGS_DIR`), runs `configs push`, and sets global `core.hooksPath` if unset. The repo itself can live anywhere; `src/configs.py` finds it via the `CONFIGS_DIR` environment variable (default `~/ws/i/configs`).
 - `configs init [--host NAME] [--from-host EXISTING] [-i]`: Bootstraps a new host profile by creating `hosts/<host>/configs_map.cfg` and `readme.org`. With `--from-host`, seeds the new profile from an existing one (see Off-Host Profile Preparation).
 - `configs push [--map FILE]`: Copies all assets from the repository to the host and applies map mode/ownership.
 - `configs status [--map FILE]`: Displays the status (SYNCED, OUT OF SYNC, MISSING, etc.) of all tracked files.
@@ -21,7 +21,7 @@ All environment changes should be orchestrated through the `configs` command to 
 - `configs mkarch [usb_device] [--map FILE]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
 
 ## Environment Management & Gotchas
-- **Repository Location**: `src/configs.py` finds the repository via `TEST_CONFIGS_DIR` (default `~/ws/i/configs`); the repo itself can live anywhere.
+- **Repository Location**: `src/configs.py` finds the repository via the `CONFIGS_DIR` environment variable (default `~/ws/i/configs`); the repo itself can live anywhere.
 - **Repository-First Workflow**: Do NOT edit files directly in `$HOME`. Edit the version in this repository, then run `configs push` to update the host.
 - **Conflict Resolution**: When linking a file that already exists at the destination and is NOT a symlink, `configs link` will:
   1. Create a `.backup` of the local file.

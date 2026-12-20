@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 # ── Configuration Constants ───────────────────────────────────────────────────
-CONFIGS_DIR = Path(os.environ.get("TEST_CONFIGS_DIR", Path.home() / "ws/i/configs"))
+CONFIGS_DIR = Path(os.environ.get("CONFIGS_DIR", Path.home() / "ws/i/configs"))
 CONFIGS_REPO_URL = "git@github.com:kontaktlabin/configs.git"
 
 def get_hostname():
