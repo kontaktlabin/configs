@@ -15,7 +15,7 @@ This block dynamically displays active symlink tracking states mapped inside the
 Execute this block (=C-c C-c=) to trigger your dynamic Python engine to map all symlinks out of the manifest resolved directly by your system's hostname.
 
 #+BEGIN_SRC bash :results output :dir "../../"
-  ./scripts/configs link-all
+  configs push
 #+END_SRC
 
 ---
@@ -282,12 +282,10 @@ Applies initial adjustments and registers active symlink matrices into place usi
 
 #+BEGIN_SRC shell
   echo "=== Running Configuration Post-Install Alignment Triggers ==="
-  CONFIGS_ENGINE="$HOME/ws/c/scripts/configs"
-
-  if [ -x "$CONFIGS_ENGINE" ]; then
-      echo "🚀 Found configs engine script. Linking structural mapping matrix..."
-      "$CONFIGS_ENGINE" link-all
+  if command -v configs >/dev/null 2>&1; then
+      echo "🚀 Found configs wrapper on PATH. Pushing structural mapping matrix..."
+      configs push
   else
-      echo "❌ Error: Host deployment configuration script could not be executed at $CONFIGS_ENGINE"
+      echo "❌ Error: configs wrapper not found on PATH"
   fi
 #+END_SRC
