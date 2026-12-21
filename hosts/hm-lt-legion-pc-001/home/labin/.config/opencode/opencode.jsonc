@@ -42,6 +42,11 @@
         },
         {
             "action": "shell",
+            "resource": "* gpu-allow",
+            "effect": "allow"
+        },
+        {
+            "action": "shell",
             "resource": "grep *",
             "effect": "allow"
         },
