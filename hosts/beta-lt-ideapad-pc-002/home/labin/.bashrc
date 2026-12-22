@@ -92,8 +92,6 @@ fi
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 
-source /usr/share/nvm/init-nvm.sh
-
 # Pi
 export PATH="$HOME/.local/bin:$PATH"
 
