@@ -92,4 +92,3 @@ fi
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 
-eval "$(_HF_COMPLETE=bash_source hf)"
