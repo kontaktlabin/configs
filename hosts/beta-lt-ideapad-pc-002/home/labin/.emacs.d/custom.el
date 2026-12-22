@@ -6,7 +6,7 @@
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
    '(company dockerfile-mode expand-region flycheck gptel helm
-             indent-bars ligature lsp-mode lsp-ui magit
+             indent-bars lsp-mode lsp-ui magit
              magit-difftastic marginalia multi-vterm no-littering
              posframe undo-tree vertico vterm vterm-toggle web-mode
              yafolding yaml-mode yasnippet yasnippet-snippets)))
