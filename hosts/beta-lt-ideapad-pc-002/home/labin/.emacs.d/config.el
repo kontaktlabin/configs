@@ -194,7 +194,7 @@
             (lambda ()
               (display-line-numbers-mode 0))))
 
-(defvar my/font-family "FiraCode Nerd Font"
+(defvar my/font-family "NotoSansM Nerd Font Mono"
   "Primary Emacs font.")
 
 (defvar my/font-height 100
@@ -354,7 +354,6 @@
 
 (when (not (eq system-type 'darwin))
   (use-package ligature
-    :load-path "path-to-ligature-repo"
     :config
     ;; Enable the "www" ligature in every possible major mode
     (ligature-set-ligatures 't '("www"))
@@ -920,15 +919,17 @@
 ;; Allow Transient menus to expose the full configured command hierarchy.
 (setq transient-default-level 7)
 
-(use-package magit-difftastic
- :ensure t
- :demand t
- :config
- ;; Force it to default to a side-by-side layout inside Magit
- (setq magit-difftastic-display-mode 'side-by-side)
+;; The rschmukler/magit-difftastic repo provides the feature
+;; `difftastic-status', not `magit-difftastic'. Load it with magit.
+(use-package difftastic-status
+  :vc (magit-difftastic :url "https://github.com/rschmukler/magit-difftastic")
+  :after magit
+  :config
+  ;; Upstream recommends "inline"; side-by-side breaks per-line staging.
+  (setq difftastic-status-display "inline")
 
- ;; Turn on the global minor mode to replace stock Magit rendering
- (magit-difftastic-mode 1))
+  ;; Turn on the global minor mode to replace stock Magit rendering
+  (difftastic-status-mode 1))
 
 (use-package org
   :defer t

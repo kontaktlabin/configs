@@ -52,7 +52,7 @@
 
 ;; Establish default frame properties for any subsequent frames created
 ;; across client-server boundaries and adjust line padding.
-(push '(font . "FiraCode Nerd Font") default-frame-alist)
+(push '(font . "NotoSansM Nerd Font Mono") default-frame-alist)
 
 ;; Enforce UTF-8 as the universal default text encoding.
 (message "[encoding] Setting default coding system to UTF-8...")

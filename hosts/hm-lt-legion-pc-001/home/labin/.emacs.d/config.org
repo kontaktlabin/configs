@@ -316,7 +316,7 @@
 ** Fonts
 
    #+BEGIN_SRC emacs-lisp
-     (defvar my/font-family "Noto Sans Mono"
+     (defvar my/font-family "NotoSansM Nerd Font Mono"
        "Primary Emacs font.")
 
      (defvar my/font-height 100
