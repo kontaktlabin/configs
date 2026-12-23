@@ -713,7 +713,7 @@ def handle_pull(args):
     print(f"📊 PULL SUMMARY: Total: {c_total}  |  Synced: {c_synced}  |  Pulled: {c_collected}  |  Dirs Updated: {c_dirs}  |  Host Missing: {c_missing}\n")
 
 def handle_add(args):
-    abs_dest = Path(args.target).expanduser().absolute()
+    abs_dest, _ = expand_paths(Path(args.target).expanduser())
     map_file = resolve_mapping_file(args, "add")
     abs_src = get_repo_src(abs_dest, host_name_for_map(map_file))
     
@@ -808,7 +808,7 @@ def handle_forget(args):
                     print("❌ Error: Failed processing teardown on bulk item loop branch: " + str(e))
         return
     
-    abs_dest = Path(args.target).expanduser().absolute()
+    abs_dest, _ = expand_paths(Path(args.target).expanduser())
     print("🎬 Executing teardown sequence for path: " + str(abs_dest))
     try:
         map_remove(abs_dest, map_file)
@@ -819,7 +819,7 @@ def handle_forget(args):
         sys.exit(1)
 
 def handle_edit(args):
-    abs_dest = Path(args.target).expanduser().absolute()
+    abs_dest, _ = expand_paths(Path(args.target).expanduser())
     map_file = resolve_mapping_file(args, "edit")
     abs_src = get_repo_src(abs_dest, host_name_for_map(map_file))
     
@@ -833,7 +833,7 @@ def handle_edit(args):
 def handle_diff(args):
     
     if args.target:
-        abs_dest = Path(args.target).expanduser().absolute()
+        abs_dest, _ = expand_paths(Path(args.target).expanduser())
         map_file = resolve_mapping_file(args, "diff")
         abs_src = get_repo_src(abs_dest, host_name_for_map(map_file))
         if not abs_src or not abs_src.exists():
@@ -868,8 +868,8 @@ def handle_diff(args):
         print("─" * 80)
 
 def handle_link(args):
-    abs_src = Path(args.repo).expanduser().absolute()
-    abs_dest = Path(args.target).expanduser().absolute()
+    abs_src, _ = expand_paths(Path(args.repo).expanduser())
+    abs_dest, _ = expand_paths(Path(args.target).expanduser())
     
     class DummyArgs: pass
     da = DummyArgs()
