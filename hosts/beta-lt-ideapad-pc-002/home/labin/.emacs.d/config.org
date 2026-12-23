@@ -389,6 +389,21 @@
      ;; Dynamically adjust when dragging frames across external monitors
      (add-hook 'move-frame-functions #'my/set-font-size-by-dpi)
 
+     ;; lsp-ui-doc nils after-make-frame-functions around its child frames
+     ;; (see lsp-ui-doc--make-frame), so the hook above never sees them and
+     ;; they resolve a larger default font than the parent frame. Use the
+     ;; package's own hook to copy the parent font height into each frame.
+     (defun my/lsp-ui-doc-child-frame-font (frame &optional _window)
+       "Match the default face of FRAME to its parent frame."
+       (let ((parent (frame-parameter frame 'default-minibuffer-frame)))
+         (when (frame-live-p parent)
+           (set-face-attribute 'default frame
+                               :height (face-attribute 'default :height parent))
+           (my/apply-unified-font-height frame))))
+
+     (with-eval-after-load 'lsp-ui-doc
+       (add-hook 'lsp-ui-doc-frame-hook #'my/lsp-ui-doc-child-frame-font))
+
      (setq-default line-spacing 0.12)
    #+END_SRC
 
