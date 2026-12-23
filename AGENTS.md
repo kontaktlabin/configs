@@ -19,6 +19,7 @@ All environment changes should be orchestrated through the `configs` command to 
 - `configs pull [--dry-run] [--map FILE]`: Pulls tracked files from host back to the repository (drift detection). Runs an interactive `sdiff` merge per changed file; never deletes repository copies. Leaves the working tree dirty for you to review and commit.
 - `configs update`: Performs a `git pull --rebase --autostash` to sync with the remote repository, then pushes.
 - `configs mkarch [usb_device] [--map FILE]`: Builds a custom Arch Linux installation ISO using `mkarchiso` based on profiles defined in the mapping file.
+- `configs build <name|--all>`: Builds PKGBUILD recipes under `pkgs/<name>/` with `makepkg -sf`, moves the artifacts into the local `repos/stones/` pacman repository, updates `stones.db`, and cleans `src/`+`pkg/`. Fails fast on the first broken package.
 
 ## Environment Management & Gotchas
 - **Repository Location**: `src/configs.py` finds the repository via the `CONFIGS_DIR` environment variable (default `~/ws/i/configs`); the repo itself can live anywhere.
@@ -31,6 +32,13 @@ All environment changes should be orchestrated through the `configs` command to 
 - **Archiso Requirements**: `mkarch` requires `sudo` privileges and the `archiso` package to be installed.
 - **Git Hook Layering**: The global hooks in `hosts/<host>/home/labin/.config/git/githooks/` run generic checks (lint + language-agnostic test detection) and then dispatch to a project-local `.githooks/<hook>` when present (Pattern A: zero per-repo config). The dispatch guard `CONFIGS_HOOK_DISPATCH=1` prevents recursion. Pattern B is possible for projects that want explicit control: run `git config core.hooksPath .githooks` in the project, and have the project hook chain to the global hook explicitly. Only one `core.hooksPath` applies per repository; repo-local config overrides global.
 - **Language-Agnostic Test Step**: The global `pre-commit` hook detects the project type from indicator files and runs the native test runner: Python (`pyproject.toml`/`setup.py`/`requirements.txt`) → tox/pytest/unittest, Node (`package.json`) → `npm test`, Rust (`Cargo.toml`) → `cargo test`, Go (`go.mod`) → `go test`, `Makefile` → `make test`, bare `tests/` directory → `python3 -m unittest discover`. A failing test blocks the commit; undetectable projects are skipped.
+
+## PKGBUILDs & the stones Repository
+- Recipes live in `pkgs/<pkg-name>/` (standard makepkg layout) and are tracked by git. AUR snapshots are copied in as-is; version bumps are manual edits.
+- `configs build <name|--all>` runs `makepkg -sf`, moves artifacts to `repos/stones/`, updates `stones.db` via `repo-add`, and cleans `src/`+`pkg/`. It fails fast on the first broken package.
+- `repos/` is gitignored: packages are arch-specific (x86_64 vs aarch64) and built per host. makepkg resolves arch automatically via the `arch` array and `source_<arch>` arrays.
+- Downloaded sources are cached in `repos/.cache/src/` (passed as `SRCDEST`), keeping `pkgs/` free of build detritus.
+- Consuming the repo needs a one-time root step: `/etc/pacman.conf.d/stones.conf` with `[stones]`, `SigLevel = Never`, `Server = file:///home/labin/ws/i/configs/repos/stones`, plus `Include = /etc/pacman.conf.d/*.conf` in `/etc/pacman.conf`. Then `sudo pacman -Sy` and `sudo pacman -S <pkg>`.
 
 ## Off-Host Profile Preparation
 A new host profile can be prepared on an existing machine before the target machine exists, so the profile is ready the moment the new host boots and runs `configs push`.

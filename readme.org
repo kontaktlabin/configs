@@ -25,6 +25,33 @@ $HOME/.config/example = 0o644,labin,labin
 - Names resolve through the local system database. The same map works on any host that uses the same usernames.
 
 
+## Local Package Repository (stones)
+
+PKGBUILD recipes for packages missing from the official Arch repos live under `pkgs/<name>/` in the standard makepkg layout. Recipes are tracked by git; built packages are not.
+
+- Build one recipe: `configs build <name>`
+- Build all recipes: `configs build --all`
+- The command runs `makepkg -sf`, moves artifacts into `repos/stones/`, updates `stones.db`, and cleans `src/`+`pkg/`. It fails fast on the first broken package.
+- `repos/` is gitignored: packages are arch-specific (x86_64 vs aarch64) and built per host.
+- AUR snapshots are copied into `pkgs/<name>/` as-is. Version bumps are manual edits; there is no update-check automation.
+- makepkg resolves the host arch automatically via the `arch` array and `source_x86_64`/`source_aarch64` arrays; no arch logic is needed in `configs`.
+
+### One-Time Wiring (requires root)
+
+Teach pacman about the local repository:
+
+1. Create `/etc/pacman.conf.d/stones.conf`:
+
+```
+[stones]
+SigLevel = Never
+Server = file:///home/labin/ws/i/configs/repos/stones
+```
+
+2. Ensure `/etc/pacman.conf` contains `Include = /etc/pacman.conf.d/*.conf`.
+3. Refresh and install: `sudo pacman -Sy`, then `sudo pacman -S <pkg>`.
+
+
 ## Disclaimer
 
 This repository contains personal configuration files and setup scripts.
