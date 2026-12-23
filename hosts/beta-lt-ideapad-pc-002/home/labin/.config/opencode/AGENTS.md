@@ -57,7 +57,10 @@ Follow these protocols when you use tools to ensure successful execution:
 
 ### Specific Tool Guidelines
 
-#### `edit`
+#### `edit` vs `shell`
+- Prefer the `edit` tool for file modifications. Do not use `shell` (`sed`/`awk`) to edit files; this keeps changes visible in diffs and consistent with the repository-first workflow.
+
+- **Uniqueness Requirement**
 
 - **Uniqueness Requirement**: When you use `edit`, make sure that `oldString` is unique in the file. If there is a possibility of multiple matches, include more surrounding context in `oldString`.
 - **Exact Matching**: The `oldString` must match the target text exactly. This includes whitespace and indentation. JSON/JSONC files are especially strict; re-read the exact lines before you edit them.
