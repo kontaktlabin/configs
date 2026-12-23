@@ -267,6 +267,21 @@
 ;; Dynamically adjust when dragging frames across external monitors
 (add-hook 'move-frame-functions #'my/set-font-size-by-dpi)
 
+;; lsp-ui-doc nils after-make-frame-functions around its child frames
+;; (see lsp-ui-doc--make-frame), so the hook above never sees them and
+;; they resolve a larger default font than the parent frame. Use the
+;; package's own hook to copy the parent font height into each frame.
+(defun my/lsp-ui-doc-child-frame-font (frame &optional _window)
+  "Match the default face of FRAME to its parent frame."
+  (let ((parent (frame-parameter frame 'default-minibuffer-frame)))
+    (when (frame-live-p parent)
+      (set-face-attribute 'default frame
+                          :height (face-attribute 'default :height parent))
+      (my/apply-unified-font-height frame))))
+
+(with-eval-after-load 'lsp-ui-doc
+  (add-hook 'lsp-ui-doc-frame-hook #'my/lsp-ui-doc-child-frame-font))
+
 (setq-default line-spacing 0.12)
 
 (defun my/apply-unified-font-height (&optional frame)
@@ -846,18 +861,6 @@
 
 ;; Allow Transient menus to expose the full configured command hierarchy.
 (setq transient-default-level 7)
-
-;; The rschmukler/magit-difftastic repo provides the feature
-;; `difftastic-status', not `magit-difftastic'. Load it with magit.
-(use-package difftastic-status
-  :vc (magit-difftastic :url "https://github.com/rschmukler/magit-difftastic")
-  :after magit
-  :config
-  ;; Side-by-side by preference; two-column layout breaks per-line staging.
-  (setq difftastic-status-display "side-by-side")
-
-  ;; Turn on the global minor mode to replace stock Magit rendering
-  (difftastic-status-mode 1))
 
 (use-package org
   :defer t

@@ -7,7 +7,7 @@
  '(package-selected-packages
    '(company dockerfile-mode expand-region flycheck gptel helm
              indent-bars lsp-mode lsp-ui magit
-             magit-difftastic marginalia multi-vterm no-littering
+             marginalia multi-vterm no-littering
              posframe undo-tree vertico vterm vterm-toggle web-mode
              yafolding yaml-mode yasnippet yasnippet-snippets)))
 (custom-set-faces
