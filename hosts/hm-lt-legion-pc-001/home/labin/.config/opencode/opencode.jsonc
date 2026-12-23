@@ -193,14 +193,14 @@
                         "context": 65536
                     }
                 },
-                "unsloth/gemma-4-E4B-it-qat-GGUF:UD-Q4_K_XL": {
+                "unsloth/gemma-4-E4B-it-qat-GGUF:Q4_K_XL": {
                     "limit": {
                         "context": 32768
                     }
                 },
-                "unsloth/gemma-4-12B-it-qat-GGUF:UD-Q4_K_XL": {
+                "unsloth/gemma-4-12B-it-qat-GGUF:Q4_K_XL": {
                     "limit": {
-                        "context": 16384
+                        "context": 32768
                     }
                 },
                 "openbmb/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M": {
