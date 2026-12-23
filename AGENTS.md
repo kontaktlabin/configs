@@ -27,6 +27,7 @@ All environment changes should be orchestrated through the `configs` command to 
 - **Conflict Resolution**: When linking a file that already exists at the destination and is NOT a symlink, `configs link` will:
   1. Create a `.backup` of the local file.
   2. If contents differ, attempt an interactive `sdiff` merge.
+- **Headless Push**: `configs push` also opens an interactive `sdiff` session for any file whose live content differs from the repo mirror. In a headless session the merge cannot complete and the file stays OUT OF SYNC. Since the repo mirror is the source of truth, copy repo → live directly instead.
 - **Path Tokens**: The mapping database (`configs_map.cfg`) uses `$HOME` and `$CONFIGS_DIR` as symbolic path tokens.
 - **Ownership Map Format**: Each `[mappings]` entry is `<target path> = <mode>,<user>,<group>` (for example, `$HOME/.bashrc = 0o644,labin,labin`). Mode is octal and applied with `chmod` during push. User and group are names, not numeric IDs, and applied with `chown` during push. `chown` needs root privileges; failures only warn, so the map stays portable across hosts with the same usernames.
 - **Archiso Requirements**: `mkarch` requires `sudo` privileges and the `archiso` package to be installed.

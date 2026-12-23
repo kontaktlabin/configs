@@ -53,6 +53,7 @@ Trigger this skill when:
 ## Pitfalls
 - **Path structure**: Repository mirrors live under `hosts/<host>/` at paths relative to `/` (e.g., `hosts/<host>/home/labin/.bashrc`). Map files use the `$HOME` and `$CONFIGS_DIR` tokens.
 - **Conflict resolution**: If the target exists and differs from the repository asset, `configs link` halts for an interactive `sdiff` merge.
+- **Headless sessions**: `configs push` launches an interactive `sdiff` session for every file whose live content differs from the repo mirror. In a headless agent session the merge cannot complete, so the file stays OUT OF SYNC. The repo mirror is the source of truth: copy repo → live directly (e.g., `cp` the mirror file over the host path), then verify with `configs status`.
 - **Credentials**: Do not link sensitive files (tokens, private keys) into the repository.
 - **Directory creation**: The tool creates target directories; no manual `mkdir` is required.
 
