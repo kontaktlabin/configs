@@ -915,6 +915,54 @@ def handle_mkarch(args):
     config = load_maps(map_file)
     mkarch_build_iso(host_name, config, usb=args.usb)
 
+# ── PKGBUILD Building ───────────────────────────────────────────────────────────
+def handle_build(args):
+    pkgs_dir = CONFIGS_DIR / "pkgs"
+    repos_dir = CONFIGS_DIR / "repos" / "stones"
+
+    available = []
+    if pkgs_dir.exists():
+        available = sorted(p.name for p in pkgs_dir.iterdir() if (p / "PKGBUILD").exists())
+
+    if args.all:
+        selected = available
+    elif args.name:
+        selected = [args.name] if args.name in available else []
+    else:
+        selected = []
+
+    if not selected:
+        if available:
+            print("❌ Error: specify a package name or --all. Available: " + ", ".join(available))
+        else:
+            print("❌ Error: no packages found under " + str(pkgs_dir))
+        sys.exit(1)
+
+    repos_dir.mkdir(parents=True, exist_ok=True)
+    srcdest = CONFIGS_DIR / "repos" / ".cache" / "src"
+    srcdest.mkdir(parents=True, exist_ok=True)
+    built = []
+    for name in selected:
+        pkg_dir = pkgs_dir / name
+        print("🔨 Building " + name + " ...")
+        subprocess.run(["makepkg", "-sf"], cwd=pkg_dir, check=True,
+                       env={**os.environ, "SRCDEST": str(srcdest)})
+        for artifact in pkg_dir.glob("*.pkg.tar.*"):
+            dest = repos_dir / artifact.name
+            if dest.exists():
+                dest.unlink()
+            shutil.move(str(artifact), repos_dir)
+            built.append(artifact.name)
+        shutil.rmtree(pkg_dir / "src", ignore_errors=True)
+        shutil.rmtree(pkg_dir / "pkg", ignore_errors=True)
+
+    if built:
+        db = repos_dir / "stones.db.tar.zst"
+        subprocess.run(["repo-add", str(db)] + [str(repos_dir / b) for b in built], check=True)
+
+    print("✅ Built " + str(len(built)) + " package(s) into " + str(repos_dir))
+    print("👉 Refresh the database: sudo pacman -Sy")
+
 # ── App Execution Orchestrator ──────────────────────────────────────────────────
 
 def main():
@@ -1000,6 +1048,12 @@ def main():
     mkarch_p.add_argument("--host", help="Target host profile name (labels the ISO hostname)")
     mkarch_p.set_defaults(map=None)
 
+    # build
+    build_p = subparsers.add_parser("build", help="Build PKGBUILD packages under pkgs/ into the local stones repo")
+    build_p.add_argument("name", nargs="?", help="Package directory name under pkgs/")
+    build_p.add_argument("--all", action="store_true", help="Build all packages under pkgs/")
+    build_p.set_defaults(map=None)
+
     args = parser.parse_args()
 
     if args.cmd is None:
@@ -1030,6 +1084,8 @@ def main():
             handle_update(args)
         elif args.cmd == "mkarch":
             handle_mkarch(args)
+        elif args.cmd == "build":
+            handle_build(args)
         else:
             print("❌ Unknown command: " + args.cmd)
             sys.exit(1)
