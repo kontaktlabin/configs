@@ -1164,8 +1164,8 @@
        :vc (magit-difftastic :url "https://github.com/rschmukler/magit-difftastic")
        :after magit
        :config
-       ;; Upstream recommends "inline"; side-by-side breaks per-line staging.
-       (setq difftastic-status-display "inline")
+       ;; Side-by-side by preference; two-column layout breaks per-line staging.
+       (setq difftastic-status-display "side-by-side")
 
        ;; Turn on the global minor mode to replace stock Magit rendering
        (difftastic-status-mode 1))
