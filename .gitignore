@@ -4,3 +4,12 @@ environment.d/session.conf
 *.orig
 __pycache__/
 node_modules/
+
+# makepkg build artifacts
+pkgs/*/src/
+pkgs/*/pkg/
+pkgs/*/*.pkg.tar.*
+pkgs/*/*.src.tar.gz
+
+# built stones pacman repo (per-host, arch-specific)
+repos/
