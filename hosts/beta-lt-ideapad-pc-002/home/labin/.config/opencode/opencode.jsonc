@@ -287,5 +287,8 @@
                 }
             }
         }
+    },
+    "experimental": {
+      "mcp_apps": true
     }
 }
