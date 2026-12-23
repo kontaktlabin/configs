@@ -16,6 +16,7 @@ Trigger this skill when:
 - The user wants to remove a previously linked configuration file.
 - The user wants to bootstrap a new host profile or sync with the remote repository.
 - The user wants to build a custom Arch Linux installation ISO.
+- The user wants to build a package from a PKGBUILD recipe under `pkgs/`.
 
 ## Precedence
 **Project-Specific Rules Overwrite Defaults**: If the project contains explicit configurations or scripts (e.g., `.eslintrc`, `pytest.ini`, `.ruff.toml`, `Makefile`, or custom `npm` scripts) that define behavior, **always follow the project's local rules and commands** instead of the default procedures or guidelines listed below.
@@ -44,6 +45,10 @@ Trigger this skill when:
 
 ### 7. Build a Custom Arch ISO
 - Execute: `configs mkarch [usb_device]` (requires sudo and the `archiso` package).
+
+### 8. Build PKGBUILD Recipes
+- Execute: `configs build <name>` or `configs build --all`.
+- Artifacts land in `repos/stones/` (gitignored, arch-specific, built per host). Refresh with `sudo pacman -Sy`.
 
 ## Pitfalls
 - **Path structure**: Repository mirrors live under `hosts/<host>/` at paths relative to `/` (e.g., `hosts/<host>/home/labin/.bashrc`). Map files use the `$HOME` and `$CONFIGS_DIR` tokens.
