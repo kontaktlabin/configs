@@ -1172,19 +1172,6 @@
 
      ;; Allow Transient menus to expose the full configured command hierarchy.
      (setq transient-default-level 7)
-
-     ;; The rschmukler/magit-difftastic repo provides the feature
-     ;; `difftastic-status', not `magit-difftastic'. Load it with magit.
-     (use-package difftastic-status
-       :vc (magit-difftastic :url "https://github.com/rschmukler/magit-difftastic")
-       :after magit
-       :config
-       ;; Side-by-side by preference; two-column layout breaks per-line staging.
-       (setq difftastic-status-display "side-by-side")
-
-       ;; Turn on the global minor mode to replace stock Magit rendering
-       (difftastic-status-mode 1))
-
    #+END_SRC
 
 
