@@ -607,18 +607,19 @@
 (setq tab-line-tabs-function #'tab-line-tabs-buffer-groups)       ; default:tab-line-tabs-fixed-window-buffers
 (setq tab-line-tabs-buffer-group-function #'my/tab-line-buffer-group)  ; default:nil
 
-(setq tab-line-exclude-buffers
-      '(or "\\*scratch\\*"
-           "\\*GNU Emacs\\*"
-           "\\*Help\\*"
-           "\\*Messages\\*"
-           (derived-mode special-mode
-                         magit-mode
-                         completion-list-mode
-                         dired-mode)))
-
-(setq tab-line-tabs-function 'tab-line-tabs-fixed-window-buffers)  ; default:tab-line-tabs-fixed-window-buffers
-(setq tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded)
+;; NOTE 2026-12-24: disabled — see note above the block.
+;; (setq tab-line-exclude-buffers
+;;       '(or "\\*scratch\\*"
+;;            "\\*GNU Emacs\\*"
+;;            "\\*Help\\*"
+;;            "\\*Messages\\*"
+;;            (derived-mode special-mode
+;;                          magit-mode
+;;                          completion-list-mode
+;;                          dired-mode)))
+;;
+;; (setq tab-line-tabs-function 'tab-line-tabs-fixed-window-buffers)  ; default:tab-line-tabs-fixed-window-buffers
+;; (setq tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded)
 
 (setq tab-line-define-keys nil)  ; default:t
 
