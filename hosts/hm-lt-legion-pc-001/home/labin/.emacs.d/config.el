@@ -1,3 +1,199 @@
+;; -*- lexical-binding: t; -*-
+
+(defun my/display-startup-time ()
+  "Display Emacs startup time and number of garbage collections."
+  (interactive)
+  (message "Emacs loaded in %.2f seconds with %d garbage collections."
+           (float-time
+            (time-subtract after-init-time before-init-time))
+           gcs-done))
+
+(add-hook 'emacs-startup-hook #'my/display-startup-time)
+
+(require 'package)
+
+;; 1. Define ALL valid repositories first so Emacs knows where to look
+(setq package-archives
+      '(("melpa"  . "https://melpa.org/packages/")
+        ("elpa"   . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
+
+ ;; 2. Initialize the package system
+ (package-initialize)
+
+ ;; 3. Refresh the local cache ONLY if Emacs doesn't have one cached yet
+ (unless package-archive-contents
+  (package-refresh-contents))
+
+ ;; This code eliminates the need to type :ensure t for each package download.
+ (require 'use-package)
+ (require 'use-package-ensure)
+ (setq use-package-always-ensure t)
+
+ ;; Improves startup times by allowing Emacs to precompute and generate a single, large autoload file.
+ ;; Instead of re-computing them on every startup.
+ ;; The larger your configuration, the more it will be felt at startup.
+ ;; However, if you enable this, you'll need to manually run the package-quickstart-refresh
+ ;; command whenever your package activations change, such as when you modify the package-load-list
+ (setq package-quickstart t)
+
+ ;; Async keeps package/file operations from unnecessarily blocking Emacs.
+ ;; Only works with package.el
+ (use-package async
+   :defer t
+   :custom
+   (dired-async-mode t)
+   (async-bytecomp-package-mode t)
+   (async-bytecomp-allowed-packages '(all))
+   (async-package-do-action t))
+
+(use-package emacs
+  :custom
+  ;; Keep the interface minimal; these are still relevant in terminals.
+  (menu-bar-mode nil)
+  (scroll-bar-mode nil)
+  (tool-bar-mode nil)
+
+  (inhibit-startup-screen t)
+
+  ;; Editing behavior.
+  (delete-selection-mode t)
+  (electric-indent-mode nil)
+  (electric-pair-mode t)
+  (blink-cursor-mode nil)
+  (global-auto-revert-mode t)
+
+  (use-short-answers t)   ; Since Emacs 29, `yes-or-no-p' will use `y-or-n-p'
+
+  (dired-kill-when-opening-new-dired-buffer t) ; Dired doesn't create new buffer
+  (dired-mouse-drag-files t) ; Enable Drag and Drop support in dired (Only works in X11)
+
+  (recentf-mode t) ; Enable recent file mode
+  (context-menu-mode t) ; Right-click menu
+  (savehist-mode t) ; Enables save history mode
+
+  ;; Scrolling: preserve context without aggressive recentering.
+  (mouse-wheel-progressive-speed nil)
+  (scroll-conservatively 10)            ; smooth scrolling
+  (scroll-margin 8)
+
+  ;; Smooth pixel scrolling without momentum.
+  (pixel-scroll-precision-mode t) ; Precise pixel scrolling. i.e. smooth scrolling (GUI only)
+  (pixel-scroll-precision-use-momentum nil)
+
+  ;; Four-space indentation is the general configuration convention.
+  (indent-tabs-mode nil)
+  (tab-width 4)
+  (sgml-basic-offset 4)
+  (c-ts-mode-indent-offset 4)
+  (go-ts-mode-indent-offset 4)
+
+  ;; Avoid backup and auto-save files beside project files.
+  (make-backup-files nil)
+  (auto-save-default nil)
+  (delete-by-moving-to-trash t)
+
+  ;; Persistent visual aids.
+  (global-display-line-numbers-mode t)
+  (global-hl-line-mode t)
+
+  ;; Show tabs, tab marks, and trailing whitespace.
+  (whitespace-style '(face tabs tab-mark trailing))
+
+  :hook
+  (prog-mode . hs-minor-mode)
+  (prog-mode . display-fill-column-indicator-mode)
+  (prog-mode . whitespace-mode)
+
+  :config
+  ;; Keep Customize-generated settings separate from this file.
+  (setq custom-file
+        (locate-user-emacs-file "custom.el"))
+
+  (load custom-file 'noerror 'nomessage)
+
+  :bind
+  ([escape] . keyboard-escape-quit)
+
+  ;; Zoom text with the keyboard or Ctrl + mouse wheel.
+  ("C-+" . text-scale-increase)
+  ("C--" . text-scale-decrease)
+  ("<C-wheel-up>"   . text-scale-increase)
+  ("<C-wheel-down>" . text-scale-decrease))
+
+;; Keep these defaults explicit for modes that do not inherit the settings
+;; above directly.
+(setq-default
+ indent-tabs-mode nil
+ tab-width 4
+ c-basic-offset 4
+ toggle-truncate-lines t
+ truncate-lines t
+ line-spacing 0.12
+ require-final-newline t
+ mode-require-final-newline t)
+
+(delete-selection-mode 1)
+
+;; These guards also make the configuration safe in terminal/minimal builds.
+(when (fboundp 'tool-bar-mode)
+  (tool-bar-mode -1))
+
+(when (fboundp 'menu-bar-mode)
+  (menu-bar-mode -1))
+
+(when (fboundp 'scroll-bar-mode)
+  (scroll-bar-mode -1))
+
+;; Save visited files after one second of Emacs inactivity.
+(auto-save-visited-mode 1)
+
+(setq auto-save-visited-interval 1)
+
+;; Save modified buffers when Emacs loses focus.
+(add-hook 'focus-out-hook
+          (lambda ()
+            (save-some-buffers t)))
+
+;; Delete all trailing whitespace before saving a file.
+(add-hook 'before-save-hook #'delete-trailing-whitespace)
+
+;; Ensure there is exactly one newline at the end of the file.
+(setq require-final-newline t
+      mode-require-final-newline t)
+
+;; Reload changed files and Dired buffers automatically.
+(global-auto-revert-mode 1)
+
+(setq global-auto-revert-non-file-buffers t)
+
+;; Prefer filesystem notifications over periodic polling.
+(setq auto-revert-use-notify t)
+
+;; Show spaces, tabs, tab markers, and trailing whitespace.
+(setq whitespace-style
+      '(face spaces space-mark tabs tab-mark trailing))
+
+(global-whitespace-mode 1)
+
+;; Code lines remain horizontally visible.
+(setq-default truncate-lines t)
+
+;; Prose gets visual wrapping without modifying the underlying text.
+(add-hook 'text-mode-hook #'visual-line-mode)
+(add-hook 'markdown-mode-hook #'visual-line-mode)
+(add-hook 'org-mode-hook #'visual-line-mode)
+
+;; Line numbers add little value in terminals, shells, vterm, and Magit.
+(dolist (mode '(term-mode
+                shell-mode
+                eshell-mode
+                vterm-mode
+                magit-status-mode))
+  (add-hook (intern (concat (symbol-name mode) "-hook"))
+            (lambda ()
+              (display-line-numbers-mode 0))))
+
 (defvar my/font-family "NotoSansM Nerd Font Mono"
   "Primary Emacs font.")
 
@@ -70,6 +266,21 @@
 
 ;; Dynamically adjust when dragging frames across external monitors
 (add-hook 'move-frame-functions #'my/set-font-size-by-dpi)
+
+;; lsp-ui-doc nils after-make-frame-functions around its child frames
+;; (see lsp-ui-doc--make-frame), so the hook above never sees them and
+;; they resolve a larger default font than the parent frame. Use the
+;; package's own hook to copy the parent font height into each frame.
+(defun my/lsp-ui-doc-child-frame-font (frame &optional _window)
+  "Match the default face of FRAME to its parent frame."
+  (let ((parent (frame-parameter frame 'default-minibuffer-frame)))
+    (when (frame-live-p parent)
+      (set-face-attribute 'default frame
+                          :height (face-attribute 'default :height parent))
+      (my/apply-unified-font-height frame))))
+
+(with-eval-after-load 'lsp-ui-doc
+  (add-hook 'lsp-ui-doc-frame-hook #'my/lsp-ui-doc-child-frame-font))
 
 (setq-default line-spacing 0.12)
 
@@ -396,18 +607,19 @@
 (setq tab-line-tabs-function #'tab-line-tabs-buffer-groups)       ; default:tab-line-tabs-fixed-window-buffers
 (setq tab-line-tabs-buffer-group-function #'my/tab-line-buffer-group)  ; default:nil
 
-(setq tab-line-exclude-buffers
-      '(or "\\*scratch\\*"
-           "\\*GNU Emacs\\*"
-           "\\*Help\\*"
-           "\\*Messages\\*"
-           (derived-mode special-mode
-                         magit-mode
-                         completion-list-mode
-                         dired-mode)))
-
-(setq tab-line-tabs-function 'tab-line-tabs-fixed-window-buffers)  ; default:tab-line-tabs-fixed-window-buffers
-(setq tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded)
+;; NOTE 2026-12-24: disabled — see note above the block.
+;; (setq tab-line-exclude-buffers
+;;       '(or "\\*scratch\\*"
+;;            "\\*GNU Emacs\\*"
+;;            "\\*Help\\*"
+;;            "\\*Messages\\*"
+;;            (derived-mode special-mode
+;;                          magit-mode
+;;                          completion-list-mode
+;;                          dired-mode)))
+;;
+;; (setq tab-line-tabs-function 'tab-line-tabs-fixed-window-buffers)  ; default:tab-line-tabs-fixed-window-buffers
+;; (setq tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded)
 
 (setq tab-line-define-keys nil)  ; default:t
 
@@ -650,18 +862,6 @@
 
 ;; Allow Transient menus to expose the full configured command hierarchy.
 (setq transient-default-level 7)
-
-;; The rschmukler/magit-difftastic repo provides the feature
-;; `difftastic-status', not `magit-difftastic'. Load it with magit.
-(use-package difftastic-status
-  :vc (magit-difftastic :url "https://github.com/rschmukler/magit-difftastic")
-  :after magit
-  :config
-  ;; Side-by-side by preference; two-column layout breaks per-line staging.
-  (setq difftastic-status-display "side-by-side")
-
-  ;; Turn on the global minor mode to replace stock Magit rendering
-  (difftastic-status-mode 1))
 
 (use-package org
   :defer t

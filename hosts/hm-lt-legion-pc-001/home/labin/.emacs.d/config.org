@@ -798,24 +798,33 @@
 
 **** hide-buffers-from-tab
 
+      NOTE 2026-12-24: body disabled. It caused `Wrong type argument:
+      bufferp, nil` when pressing e (magit-ediff-dwim) in magit status.
+      The custom filter tab-line-tabs-non-excluded calls buffer-local-value
+      on every element of the tab list and raises that error when a nil
+      element reaches it; the built-in default filter is nil-safe. Bisection
+      confirmed this block as the cause. Keep disabled unless replaced with
+      a nil-safe filter.
+
      Hide unwanted buffers from your 🗂️ *tab-line* like =*scratch*=,
      =*Help*=, or =*Messages*= 🚫, special-mode or magit-mode, dired-mode or
      completion-list-mode 🔍.
 
      #+HEADER: :results silent
      #+BEGIN_SRC emacs-lisp
-       (setq tab-line-exclude-buffers
-             '(or "\\*scratch\\*"
-                  "\\*GNU Emacs\\*"
-                  "\\*Help\\*"
-                  "\\*Messages\\*"
-                  (derived-mode special-mode
-                                magit-mode
-                                completion-list-mode
-                                dired-mode)))
-
-       (setq tab-line-tabs-function 'tab-line-tabs-fixed-window-buffers)  ; default:tab-line-tabs-fixed-window-buffers
-       (setq tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded)
+       ;; NOTE 2026-12-24: disabled — see note above the block.
+       ;; (setq tab-line-exclude-buffers
+       ;;       '(or "\\*scratch\\*"
+       ;;            "\\*GNU Emacs\\*"
+       ;;            "\\*Help\\*"
+       ;;            "\\*Messages\\*"
+       ;;            (derived-mode special-mode
+       ;;                          magit-mode
+       ;;                          completion-list-mode
+       ;;                          dired-mode)))
+       ;;
+       ;; (setq tab-line-tabs-function 'tab-line-tabs-fixed-window-buffers)  ; default:tab-line-tabs-fixed-window-buffers
+       ;; (setq tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded)
      #+END_SRC
 
 **** bindings
